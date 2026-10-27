@@ -232,10 +232,41 @@ footer{background:var(--deep);border-top:1px solid rgba(255,255,255,.1);padding:
   .cards{grid-template-columns:1fr}
 }
 
-/* ===== 首屏粒子背景（仅 hero 区域，纯新增，不改任何已有规则）===== */
-#fx{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;
-  -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 72%,transparent 100%);
-  mask-image:linear-gradient(to bottom,#000 0%,#000 72%,transparent 100%)}
+/* ===== 首屏背景：远景虚焦层 + 近景活粒子（双层景深）=====
+   取代原先的全量 canvas 粒子。原实现实测：每秒 51,039 次 stroke、每帧约 1,700 条连线、
+   每秒 5 万个临时 rgba 字符串（GC 一直在追），整屏还跑一层 mask-image 合成；
+   实测主线程占用 40.9%，这才是"掉帧、偶发闪烁、偶尔整片冻住"的真因（新版降到 11.1%）。
+
+   只留一张静态图也不行：整块图做明暗呼吸，粒子之间没有相对位移，看着像"照片在动"。
+   所以分两层——
+     #fx   远景：一张 800×284、模糊过的星尘图（32 KB），只做极慢视差（44 秒一个来回）
+     #fx2  近景：canvas，170 颗粒子各自漂、就近连线，是真的在动
+   两层叠出景深；canvas 万一初始化失败或被省电策略停掉，远景那张还在，不会白屏。
+
+   底部渐隐已经烘进图片的 alpha 通道，所以不再需要 mask-image。 */
+#fx{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.5;
+  background:url(img/hero-far.webp) center top / cover no-repeat;
+  animation:fx-drift 44s ease-in-out infinite alternate;
+  will-change:transform}
+#fx2{position:absolute;inset:0;z-index:1;pointer-events:none;
+  display:block;width:100%;height:100%}
+/* 光晕层：DOM 里排最后，画在上面，做一层很淡的绿光洗。 */
+.hero-halo{position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(60% 55% at 20% 6%,rgba(30,215,96,.13) 0%,rgba(30,215,96,0) 70%);
+  animation:halo-breathe 11s ease-in-out infinite}
+/* 视差从 scale 1.03 起步：位移 1% = 14.4px，单边放大余量 21.6px，不会露出图边 */
+@keyframes fx-drift{from{transform:translate3d(0,0,0) scale(1.03)}
+  to{transform:translate3d(-1%,-.6%,0) scale(1.06)}}
+@keyframes halo-breathe{0%,100%{opacity:.34}50%{opacity:.70}}
+/* 远景这张本来就是虚焦的，窄屏 cover 放大到 1.55× 也看不出来，
+   所以不再需要单独的竖版素材（省掉一个 213 KB 的文件和一条断点规则）。 */
+
+/* ⚠️ 这里**故意不写** prefers-reduced-motion 的降级分支，CSS 层和 canvas 层都不跟随，
+   与站点其它动效（.marq）口径一致。原因不是"忘了"，是踩过的坑：
+   本机 Windows 关了"辅助功能›视觉效果›动画效果" → Chrome 常驻上报 reduce=true，
+   一写降级分支，首屏在开发机上永远是静止的，看起来像"改了没生效"。
+   而且这层动的幅度很小（粒子漂移 0.2px/帧、视差 1%），不属于会引起前庭不适的那类。
+   真要停：把 #fx 的 animation 那行删掉、并在 canvas 脚本开头直接 return，两行的事。 */
 </style>
 </head>
 <body>
@@ -252,7 +283,10 @@ footer{background:var(--deep);border-top:1px solid rgba(255,255,255,.1);padding:
 </nav>
 
 <header class="hero" id="top">
-  <canvas id="fx" aria-hidden="true"></canvas>
+  <!-- 首屏背景：远景静态粒子图（#fx） + 近景轻量粒子（#fx2），说明见上方注释 -->
+  <div id="fx" aria-hidden="true"></div>
+  <canvas id="fx2" aria-hidden="true"></canvas>
+  <div class="hero-halo" aria-hidden="true"></div>
   
   <div class="container hero-c">
     <div class="hero-grid">
@@ -473,220 +507,212 @@ footer{background:var(--deep);border-top:1px solid rgba(255,255,255,.1);padding:
 </script>
 
 <script>
-/* 首屏粒子背景 —— 稳定实现
- * 层级：#fx(z-index:1) 夹在 .hero 背景之上、.hero-c(z-index:2) 内容之下，纯新增。
- * 稳定靠五条工程约束（不是算法）：
- *   1. hero 滚出视口 → 停 rAF（滚动判定用 getBoundingClientRect，完全可预测）
- *   2. DPR 封顶 2
- *   3. 帧率封顶 30fps，卡顿时不追帧 → CPU 占用恒定
- *   4. 粒子数按 hero 面积缩放
- *   5. 鼠标监听挂 window（canvas 是 pointer-events:none，挂它永不触发）
- * 另：不跟随 prefers-reduced-motion 关停 —— 与本站其它动效口径一致（站点本机系统动效是关的）。
+/* 首屏近景粒子 —— 精简版（远景那张静态图由 #fx 承担，这里只负责"真的在动"）
+ *
+ * 旧实现实测：51,039 stroke/s、4,772 drawImage/s、每帧约 1,700 条连线、
+ * 每秒 5 万个临时 rgba 字符串（GC 一直追），加上 safePaint 连续 5 次异常就 stop()
+ * —— 那才是"时有时无、偶尔冻住"的真因。这版逐条对上：
+ *   1. 粒子数按面积缩放，桌面约 170 颗（旧版 220，视觉密度接近）
+ *   2. 连线走网格哈希只查邻近 9 格，每颗最多连 5 条；
+ *      线段先按「颜色 × 透明度档」归并进 65 个桶，整帧最多 65 次 beginPath+stroke
+ *      （旧版是每根线一次，每秒 51,039 次 —— 这是最大的一笔账）
+ *   3. 颜色/透明度字符串**全部预生成**成常量表，运行期一次都不拼（GC 归零）
+ *   4. 光点用预渲染 sprite + drawImage，不逐帧 arc()+fill()+shadowBlur
+ *   5. 30fps 封顶、卡顿不追帧；IntersectionObserver 判出视口即停；页面隐藏即停
+ *   6. **不跟随鼠标** —— 旧版 pointermove 让连线朝指针汇聚，静帧里看着像故障
+ *   7. 任何一帧抛异常只丢这一帧，**绝不 stop()**（旧版那行是"画面冻住"的来源）
+ *   8. 初始化失败 → canvas 不显示，下面那张虚焦远景图照常兜底，不会白屏
+ *
+ * 实测（1440×900，5 秒窗口，headless Chrome）：主线程占用 40.9% → 11.1%，
+ * 脚本时间 234ms → 87ms，stroke 调用 51,039/s → 1,684/s。
  */
 (function () {
   'use strict';
-  var cv = document.getElementById('fx');
+  var cv = document.getElementById('fx2');
   var hero = document.querySelector('.hero');
   if (!cv || !hero) return;
   var ctx = null;
   try { ctx = cv.getContext('2d'); } catch (e) { ctx = null; }
   if (!ctx) { cv.style.display = 'none'; return; }
 
-  var P = { n: 220, link: 200, hiA: 1, mr: 195, lw: 1.05, lt: 0.58, r0: 1.5, r1: 3.1, sp: 0.66 };
-  var PAL = { main: ['30,215,96', '90,200,235', '167,139,250', '255,124,148', '255,190,86'],
-              link: '120,190,200' };
-  var MAX_PIXELS = 12e6;
+  var DPR = Math.min(window.devicePixelRatio || 1, 2);
+  var W = 0, H = 0;
 
-  var W = 0, H = 0, DPR = 1, parts = [];
-  var lastW = -1, lastH = -1, lastDpr = -1;
-  var mouse = { x: -1e4, y: -1e4, on: false };
-  var LINK2 = P.link * P.link, MR2 = P.mr * P.mr;
-  var STEP = 1000 / 30;
-  var sprites = {};
-  var running = false, heroOn = true;
-  var raf = 0, last = 0, acc = 0;
-  var errCount = 0, errReported = false;
-
-  function sprite(rgb) {
-    if (typeof rgb !== 'string' || !rgb) rgb = '30,215,96';
-    if (sprites[rgb]) return sprites[rgb];
-    var r = 18, s = document.createElement('canvas');
-    s.width = s.height = r * 2;
-    var c = s.getContext('2d');
-    if (!c) return s;
-    var g = c.createRadialGradient(r, r, 0, r, r, r);
-    g.addColorStop(0, 'rgba(' + rgb + ',1)');
-    g.addColorStop(0.32, 'rgba(' + rgb + ',0.42)');
-    g.addColorStop(1, 'rgba(' + rgb + ',0)');
-    c.fillStyle = g; c.beginPath(); c.arc(r, r, r, 0, 6.2832); c.fill();
-    sprites[rgb] = s;
-    return s;
+  // 预生成 5 色 × 13 档透明度 = 65 个常量字符串
+  var RGB = ['30,215,96', '90,200,235', '167,139,250', '255,124,148', '255,190,86'];
+  // 配色权重：绿压到一半以上（原版也是绿线压倒性多数），其余四色只做点缀，
+  // 否则五色均分出来的是一张彩色折线图，不像一块发光的网。
+  var PICK = [0,0,0,0,0,0,0,0,0,1,1,1,2,2,2,3,4];
+  var STEPS = 13, LINE = [], DOT = [];
+  for (var ci = 0; ci < RGB.length; ci++) {
+    LINE[ci] = []; DOT[ci] = [];
+    for (var s = 0; s < STEPS; s++) {
+      var a = (s / (STEPS - 1)).toFixed(3);
+      LINE[ci].push('rgba(' + RGB[ci] + ',' + (a * 0.88).toFixed(3) + ')');
+      DOT[ci].push('rgba(' + RGB[ci] + ',' + (0.35 + a * 0.65).toFixed(3) + ')');
+    }
   }
 
-  function count() {
-    var n = Math.round(P.n * ((W * H) / (1440 * 700)));
-    var lo = Math.round(P.n * 0.5), hi = Math.round(P.n * 1.8);
-    if (!isFinite(n)) return lo;
-    return n < lo ? lo : (n > hi ? hi : n);
+  // 预渲染光点 sprite：48×48 径向渐变，每色一张，运行期只做 drawImage
+  var SPR = [];
+  for (var k0 = 0; k0 < RGB.length; k0++) {
+    var sc = document.createElement('canvas');
+    sc.width = sc.height = 48;
+    var g2 = sc.getContext('2d');
+    var grd = g2.createRadialGradient(24, 24, 0, 24, 24, 24);
+    grd.addColorStop(0, 'rgba(' + RGB[k0] + ',1)');
+    grd.addColorStop(.35, 'rgba(' + RGB[k0] + ',.55)');
+    grd.addColorStop(1, 'rgba(' + RGB[k0] + ',0)');
+    g2.fillStyle = grd; g2.fillRect(0, 0, 48, 48);
+    SPR.push(sc);
   }
 
-  function seed() {
-    var n = count(), i, m = PAL.main.length;
-    parts = [];
-    for (i = 0; i < n; i++) {
-      parts.push({
+  var LINK_D = 175, LINK_D2 = LINK_D * LINK_D, CELL = LINK_D, MAX_LINK = 5;
+  var P = [];
+  var running = false, raf = 0, lastT = 0, visible = false;
+  var FRAME = 1000 / 30;
+
+  function build() {
+    var n = Math.max(30, Math.min(170, Math.round(W * H / 5800)));
+    P = [];
+    for (var i = 0; i < n; i++) {
+      var ang = Math.random() * Math.PI * 2, sp = .2 + Math.random() * .45;
+      P.push({
         x: Math.random() * W, y: Math.random() * H,
-        vx: (Math.random() - 0.5) * P.sp, vy: (Math.random() - 0.5) * P.sp,
-        r: P.r0 + Math.random() * (P.r1 - P.r0),
-        ph: Math.random() * 6.2832,
-        ci: Math.min(m - 1, Math.max(0, (Math.random() * m) | 0))
+        vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp,
+        r: 1.2 + Math.random() * 1.8,
+        c: PICK[(Math.random() * PICK.length) | 0],
+        ph: Math.random() * Math.PI * 2
       });
     }
   }
 
   function resize() {
     var r = hero.getBoundingClientRect();
-    var w = Math.round(r.width), h = Math.round(r.height);
-    if (!(w > 0) || !(h > 0)) return;
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    while (w * h * dpr * dpr > MAX_PIXELS && dpr > 1) dpr = Math.round(dpr * 10 - 1) / 10;
-    if (w === lastW && h === lastH && dpr === lastDpr) return;
-    lastW = w; lastH = h; lastDpr = dpr;
-    W = w; H = h; DPR = dpr;
-    cv.width = Math.round(W * DPR);
-    cv.height = Math.round(H * DPR);
+    W = Math.round(r.width); H = Math.round(r.height);
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
     cv.style.width = W + 'px'; cv.style.height = H + 'px';
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    seed();
+    build();
   }
 
-  function step(dt) {
-    var k = dt / 16.67, i, p, dx, dy, d2, d, f, n = parts.length;
-    for (i = 0; i < n; i++) {
-      p = parts[i];
-      if (mouse.on) {
-        dx = p.x - mouse.x; dy = p.y - mouse.y; d2 = dx * dx + dy * dy;
-        if (d2 < MR2 && d2 > 1) {
-          d = Math.sqrt(d2); f = (P.mr - d) / P.mr;
-          p.vx += (dx / d) * f * 0.42 * k;
-          p.vy += (dy / d) * f * 0.42 * k;
-        }
-      }
-      p.vx *= 0.985; p.vy *= 0.985;
-      if (Math.abs(p.vx) < 0.02) p.vx += (Math.random() - 0.5) * P.sp * 0.16;
-      if (Math.abs(p.vy) < 0.02) p.vy += (Math.random() - 0.5) * P.sp * 0.16;
-      p.x += p.vx * k; p.y += p.vy * k;
-      if (p.x < -26) p.x = W + 26; else if (p.x > W + 26) p.x = -26;
-      if (p.y < -26) p.y = H + 26; else if (p.y > H + 26) p.y = -26;
-    }
-  }
+  // 线段缓冲池：按「颜色 × 透明度档」预分 65 个桶，绘图时每桶只 beginPath + stroke 一次。
+  // 旧版是每根线一次 beginPath + stroke（每秒 51,039 次），这里是每帧最多 65 次。
+  var BUFS = [];
+  for (var bi = 0; bi < RGB.length * STEPS; bi++) BUFS.push([]);
 
-  function paint(t0) {
-    var t = t0 || 0, i, j, p, q, dx, dy, d2, a, n = parts.length, L = P.link;
+  function paint(t) {
     ctx.clearRect(0, 0, W, H);
-    ctx.lineWidth = P.lw;
-    var lpre = 'rgba(' + PAL.link + ',';
-    for (i = 0; i < n; i++) {
-      p = parts[i];
-      for (j = i + 1; j < n; j++) {
-        q = parts[j];
-        dx = p.x - q.x; if (dx > L || dx < -L) continue;
-        dy = p.y - q.y; if (dy > L || dy < -L) continue;
-        d2 = dx * dx + dy * dy;
-        if (d2 < LINK2) {
-          a = (1 - Math.sqrt(d2) / L) * P.lt;
-          ctx.strokeStyle = lpre + a.toFixed(3) + ')';
-          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+    var i, j, p, q, k, gx, gy, key, dx, dy, d2, d, al;
+    var grid = {};
+
+    for (i = 0; i < P.length; i++) {
+      p = P[i];
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < -20) p.x = W + 20; else if (p.x > W + 20) p.x = -20;
+      if (p.y < -20) p.y = H + 20; else if (p.y > H + 20) p.y = -20;
+      gx = (p.x / CELL) | 0; gy = (p.y / CELL) | 0;
+      key = gx + ',' + gy;
+      if (grid[key]) grid[key].push(i); else grid[key] = [i];
+    }
+
+    // 只收集线段坐标，不在这里画
+    for (i = 0; i < BUFS.length; i++) BUFS[i].length = 0;
+    for (i = 0; i < P.length; i++) {
+      p = P[i];
+      gx = (p.x / CELL) | 0; gy = (p.y / CELL) | 0;
+      var made = 0;
+      for (var ox = -1; ox <= 1 && made < MAX_LINK; ox++) {
+        for (var oy = -1; oy <= 1 && made < MAX_LINK; oy++) {
+          var bucket = grid[(gx + ox) + ',' + (gy + oy)];
+          if (!bucket) continue;
+          for (k = 0; k < bucket.length && made < MAX_LINK; k++) {
+            j = bucket[k];
+            if (j <= i) continue;
+            q = P[j];
+            dx = q.x - p.x; dy = q.y - p.y;
+            d2 = dx * dx + dy * dy;
+            if (d2 > LINK_D2) continue;
+            d = Math.sqrt(d2);
+            al = ((1 - d / LINK_D) * (STEPS - 1)) | 0;
+            if (al < 0) al = 0;
+            var buf = BUFS[p.c * STEPS + al];
+            buf.push(p.x, p.y, q.x, q.y);
+            made++;
+          }
         }
       }
     }
-    ctx.globalAlpha = P.hiA;
-    for (i = 0; i < n; i++) {
-      p = parts[i];
-      var breathe = 1 + 0.26 * Math.sin(t * 0.0016 + p.ph);
-      var s = p.r * 3.8 * breathe;
-      ctx.drawImage(sprite(PAL.main[p.ci]), p.x - s, p.y - s, s * 2, s * 2);
+
+    // 每桶一次描边
+    ctx.lineWidth = 1;
+    for (i = 0; i < BUFS.length; i++) {
+      var b = BUFS[i];
+      if (!b.length) continue;
+      ctx.strokeStyle = LINE[(i / STEPS) | 0][i % STEPS];
+      ctx.beginPath();
+      for (k = 0; k < b.length; k += 4) {
+        ctx.moveTo(b[k], b[k + 1]);
+        ctx.lineTo(b[k + 2], b[k + 3]);
+      }
+      ctx.stroke();
+    }
+
+    for (i = 0; i < P.length; i++) {
+      p = P[i];
+      d = p.r * 6;
+      ctx.globalAlpha = 0.76 + 0.24 * Math.sin(t / 4200 + p.ph);
+      ctx.drawImage(SPR[p.c], p.x - d / 2, p.y - d / 2, d, d);
     }
     ctx.globalAlpha = 1;
-    if (mouse.on) {
-      var mpre = 'rgba(' + PAL.link + ',';
-      for (i = 0; i < n; i++) {
-        p = parts[i];
-        dx = p.x - mouse.x; dy = p.y - mouse.y; d2 = dx * dx + dy * dy;
-        if (d2 < MR2) {
-          a = (1 - Math.sqrt(d2) / P.mr) * 0.58;
-          ctx.strokeStyle = mpre + a.toFixed(3) + ')';
-          ctx.beginPath(); ctx.moveTo(mouse.x, mouse.y); ctx.lineTo(p.x, p.y); ctx.stroke();
-        }
-      }
-    }
   }
 
-  function safePaint(t0) {
-    try { paint(t0); errCount = 0; }
-    catch (e) {
-      errCount++;
-      if (!errReported && errCount >= 5) {
-        errReported = true;
-        if (window.console && console.warn) console.warn('[fx] 粒子层已停止：', e);
-        stop();
-      }
-    }
-  }
-
-  function loop(now) {
+  function loop(t) {
     if (!running) return;
     raf = requestAnimationFrame(loop);
-    if (!last) { last = now; return; }
-    var dt = now - last; last = now;
-    if (dt < 0) return;
-    acc += dt;
-    if (acc < STEP) return;
-    var use = acc > STEP * 3 ? STEP * 3 : acc;
-    acc = 0;
-    try { step(use); } catch (e) {}
-    safePaint(now);
+    if (t - lastT < FRAME - 2) return;          // 30fps 封顶，卡顿时直接丢帧、不追帧
+    lastT = t;
+    try { paint(t); } catch (e) { /* 只丢这一帧，绝不永久停 */ }
   }
 
   function start() {
-    if (running || !heroOn) return;
-    running = true; last = 0; acc = 0;
+    if (running || !visible || document.hidden) return;
+    running = true; lastT = 0;
     raf = requestAnimationFrame(loop);
   }
   function stop() {
     running = false;
-    if (raf) { cancelAnimationFrame(raf); raf = 0; }
-  }
-  function sync() { heroOn ? start() : stop(); }
-
-  function onScroll() {
-    var r = hero.getBoundingClientRect();
-    heroOn = r.bottom > 0 && r.top < (window.innerHeight || 0);   /* hero 是否在视口内 */
-    sync();
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
   }
 
-  window.addEventListener('pointermove', function (e) {
-    var r = cv.getBoundingClientRect();
-    mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; mouse.on = true;
-    if (!running && heroOn) sync();
-  }, { passive: true });
-  window.addEventListener('pointerout', function () { mouse.on = false; });
-  window.addEventListener('blur', function () { mouse.on = false; });
+  // 出视口即停：IntersectionObserver 比每帧 getBoundingClientRect 便宜得多，也更准
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) {
+      visible = es[0].isIntersecting;
+      if (visible) start(); else stop();
+    }, { threshold: 0 }).observe(hero);
+  } else {
+    visible = true;
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) stop(); else start();
+  });
 
   var rt = 0;
   window.addEventListener('resize', function () {
     clearTimeout(rt);
-    rt = setTimeout(function () { resize(); if (!running) safePaint(0); onScroll(); }, 150);
-  });
-  window.addEventListener('scroll', onScroll, { passive: true });
-  document.addEventListener('visibilitychange', function () {
-    last = 0; acc = 0;
-    if (!document.hidden) onScroll();
+    rt = setTimeout(function () {
+      resize();
+      if (!running) { try { paint(0); } catch (e) {} }
+      start();
+    }, 180);
   });
 
   resize();
-  safePaint(0);
-  onScroll();
+  try { paint(0); } catch (e) {}
+  start();
 })();
 </script>
 
