@@ -1,761 +1,119 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>khalilzheng · 让哑设备开口说话</title>
-<meta name="description" content="khalilzheng — IoT 项目经理 · 暖通智能化系统集成 · 广州。把冷机、水泵、末端这些哑设备接进系统，让运行数据真正被人用起来。">
-<meta name="theme-color" content="#0a1410">
-<meta property="og:title" content="khalilzheng · 让哑设备开口说话">
-<meta property="og:description" content="IoT 项目经理 · 暖通智能化系统集成 · 广州">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://khalilzheng.cn/">
-<meta property="og:image" content="https://khalilzheng.cn/og-cover.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="khalilzheng · 让哑设备开口说话">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Person",
-  "name": "Khalil Zheng",
-  "alternateName": "khalilzheng",
-  "url": "https://khalilzheng.cn/",
-  "jobTitle": "IoT 项目经理",
-  "description": "暖通智能化与物联网系统集成，从现场施工管理做到系统交付",
-  "address": { "@type": "PostalAddress", "addressLocality": "广州", "addressCountry": "CN" }
-}
-</script>
-<script>document.documentElement.classList.add('js')</script>
-<style>
-:root{
-  --bg:#ffffff; --paper:#f5f7f4; --card:#ffffff;
-  --ink:#0f1512; --ink2:#3d4b44; --muted:#6b7a72; --faint:#9aa8a1;
-  --line:rgba(15,21,18,.13); --line-s:rgba(15,21,18,.07);
-  --deep:#0a1410; --accent:#0f9d4c; --accent-br:#1ed760;
-  --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
-  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-html,body{margin:0;padding:0}
-body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.72;-webkit-font-smoothing:antialiased}
-a{color:inherit}
-img{max-width:100%;display:block}
-::selection{background:rgba(30,215,96,.3)}
-a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.container{width:min(1140px,calc(100% - 48px));margin:0 auto}
-section[id]{scroll-margin-top:72px}
-
-/* nav */
-.nav{position:fixed;top:0;left:0;right:0;z-index:20;border-bottom:1px solid transparent;transition:background .25s ease,border-color .25s ease,box-shadow .25s ease}
-.nav.scrolled{background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom-color:var(--line);box-shadow:0 1px 14px rgba(15,21,18,.05)}
-.nav-in{height:72px;display:flex;align-items:center;justify-content:space-between}
-.brand{display:flex;align-items:center;gap:11px;font:500 20px/1 var(--mono);letter-spacing:.04em;text-decoration:none}
-.brand i{width:9px;height:9px;border-radius:50%;background:var(--accent-br);box-shadow:0 0 0 5px rgba(30,215,96,.18)}
-.nav-links{display:flex;gap:32px;align-items:center}
-.nav-links a{font-size:16px;text-decoration:none;color:var(--muted);transition:color .15s ease}
-.nav-links a:hover{color:var(--accent)}
-.nav .on-deep{color:rgba(255,255,255,.72)}
-.nav .on-deep .brand{color:#fff}
-
-/* hero */
-.hero{position:relative;overflow:hidden;padding:150px 0 96px;color:#fff;
-  background:radial-gradient(120% 150% at 18% 0%,#153626 0%,#0a1410 52%,#070c0a 100%)}
-.hero::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
-  background-image:radial-gradient(rgba(30,215,96,.16) 1px,transparent 1px);background-size:34px 34px;
-  -webkit-mask-image:linear-gradient(to bottom,#000,transparent 78%);mask-image:linear-gradient(to bottom,#000,transparent 78%)}
-.hero-c{position:relative;z-index:2}
-.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:56px;align-items:center}
-.hero-visual{position:relative}
-.hv-frame{border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.16);
-  box-shadow:0 30px 70px rgba(0,0,0,.55);background:#0b1410}
-.hv-frame img{width:100%;height:auto}
-.hv-tag{position:absolute;left:-12px;bottom:-14px;background:var(--accent-br);color:#08160c;
-  font:600 11.5px/1 var(--mono);letter-spacing:.08em;padding:9px 14px;border-radius:999px;
-  box-shadow:0 10px 26px rgba(0,0,0,.45)}
-.eyebrow{display:flex;align-items:center;gap:10px;font:500 12px/1 var(--mono);letter-spacing:.22em;color:rgba(255,255,255,.6);text-transform:uppercase;margin:0 0 24px}
-.eyebrow .pulse{width:7px;height:7px;border-radius:50%;background:var(--accent-br);box-shadow:0 0 10px rgba(30,215,96,.9);animation:beat 2.4s ease-in-out infinite}
-@keyframes beat{0%,100%{opacity:1}50%{opacity:.35}}
-h1{margin:0 0 24px;font-size:clamp(38px,6.2vw,60px);font-weight:700;letter-spacing:-.02em;line-height:1.14}
-h1 .dim{color:rgba(255,255,255,.5)}
-h1 .lit{color:var(--accent-br)}
-.hero-sub{max-width:600px;margin:0 0 36px;color:rgba(255,255,255,.82);font-size:16px}
-.hero-sub b{color:#fff;font-weight:600}
-.hero-stats{display:flex;flex-wrap:wrap;gap:14px 56px;margin:0 0 40px}
-.stat{display:flex;flex-direction:column;gap:2px}
-.stat .n{font:600 26px/1.2 var(--mono);color:var(--accent-br)}
-.stat .l{font-size:12.5px;color:rgba(255,255,255,.62)}
-.actions{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 26px;border-radius:999px;font-size:14px;font-weight:600;text-decoration:none;transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease,color .15s ease,background .15s ease}
-.btn-p{background:var(--accent-br);color:#08160c}
-.btn-p:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(30,215,96,.3)}
-.btn-g{border:1px solid rgba(255,255,255,.25);color:rgba(255,255,255,.85)}
-.btn-g:hover{border-color:var(--accent-br);color:var(--accent-br)}
-
-/* section */
-.sec{padding:80px 0}
-.sec-paper{background:var(--paper)}
-.sec-label{display:flex;align-items:center;gap:14px;font:500 12px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--faint);margin:0 0 34px}
-.sec-label::after{content:"";flex:1;height:1px;background:var(--line)}
-.sec-label .idx{color:var(--accent)}
-
-/* cards */
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
-.card{position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;
-  overflow:hidden;text-decoration:none;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
-.card:hover{transform:translateY(-5px);border-color:rgba(15,157,76,.4);box-shadow:0 18px 44px rgba(15,21,18,.13)}
-.card .cover{aspect-ratio:16/10;background:#eef1ee;border-bottom:1px solid var(--line);overflow:hidden}
-.card .cover img{width:100%;height:100%;object-fit:cover;object-position:top left;transition:transform .4s ease}
-.card:hover .cover img{transform:scale(1.03)}
-.card .body{padding:20px 22px 22px;display:flex;flex-direction:column;gap:9px;flex:1}
-.card .ttl{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.card .ttl .t{font-size:17px;font-weight:700;letter-spacing:-.01em}
-.card .ttl .d{font:400 12px/1 var(--mono);color:var(--muted);letter-spacing:.05em}
-.card .ds{margin:0;font-size:13.5px;color:var(--ink2);flex:1}
-.card .tags{display:flex;flex-wrap:wrap;gap:8px}
-.card .tags span{font:400 11.5px/1 var(--mono);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 10px}
-.card-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
-  margin-top:9px;padding-top:14px;border-top:1px solid var(--line-s)}
-.card-links a{display:inline-flex;align-items:center;gap:7px;min-height:44px;
-  text-decoration:none;font-size:14px;font-weight:600}
-/* 整张卡片仍可进入案例，独立的体验链接位于其上。 */
-.case-link::after{content:"";position:absolute;inset:0}
-.case-link:hover{color:#08763a}
-.try-link{position:relative;padding:0 16px;border-radius:999px;background:#e8f7ed;color:#086738}
-.try-link:hover,.try-link:focus-visible{background:var(--accent-br);color:var(--deep)}
-
-/* wall —— 全幅自动流动的一排大图（无任何手动操作） */
-.wall{padding:34px 0 42px;background:var(--deep);overflow:hidden}
-.wall-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:0 0 26px;
-  font:500 11px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.5)}
-.wall-head b{color:var(--accent-br);font-weight:600}
-/* 暂停键：长在页眉排字里，不用做成按钮的样子 */
-.wall-head .marq-btn{display:inline-flex;align-items:center;gap:7px;margin-left:16px;padding:0;
-  font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;background:none;border:0;
-  cursor:pointer;transition:color .15s ease}
-.wall-head .marq-btn:hover{color:#fff}
-.wall-head .marq-btn i{width:7px;height:7px;border-radius:1.5px;background:currentColor;
-  box-shadow:0 0 0 3px rgba(255,255,255,.07)}
-.wall-head .marq-btn.is-off i{background:none;box-shadow:none;border:1px solid currentColor}
-
-/* 无缝横向流动：图排成一排、整体位移，不使用 scroll。
-   ⚠️ 间距必须用每张图的 margin-right，不能用 flex 的 gap —— track 被复制成两套，
-      gap 只在 30 张之间产生 29 个间隔，-50% 就会少半个 gap，接缝处会「抖一下」。
-      改成每张自带 margin-right 后，30 张 = 2 ×（15 张 + 15 间距），-50% 恰好是一套，接缝无痕。 */
-.marq{--h:540px;--gap:20px;--dur:192s;
-  overflow:hidden;padding:2px 0;
-  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 5%,#000 95%,transparent 100%);
-  mask-image:linear-gradient(90deg,transparent 0,#000 5%,#000 95%,transparent 100%)}
-.marq-track{display:flex;width:max-content;will-change:transform;
-  animation:marq-run var(--dur) linear infinite}
-.marq-track img{height:var(--h);width:auto;flex:0 0 auto;margin-right:var(--gap);
-  border-radius:10px;border:1px solid rgba(255,255,255,.13)}
-@keyframes marq-run{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
-/* 鼠标移进来 / 键盘聚焦 / 点了暂停键 → 停下；移开继续 */
-.marq:hover .marq-track,
-.marq:focus-within .marq-track,
-.marq.is-paused .marq-track{animation-play-state:paused}
-
-/* 只让动画变矮，时长按高度等比缩放，速度感保持接近 */
-@media (max-width:1180px){ .marq{--h:440px;--dur:156s} }
-@media (max-width:900px){ .marq{--h:340px;--dur:121s} }
-@media (max-width:620px){
-  .wall-head{flex-direction:column;align-items:flex-start;gap:7px}
-  .marq{--h:280px;--dur:100s;--gap:14px}
-}
-
-/* ⚠️ 这里刻意「不」跟随 prefers-reduced-motion 关掉动画，是有意的取舍：
-   很多人为了性能在「Windows 设置 › 辅助功能 › 视觉效果」里关掉动画效果，
-   浏览器随后会一直上报 reduce=true（站主本人的机器就是这样）。
-   若照本宣科地写 animation:none，这批用户（以及站主自检时）打开的只会是一排静止的图，
-   等于功能被一个跟「动效敏感」无关的系统开关静默关掉。
-   所以改为：默认照常流动，把「停」的控制权交还给用户 —— 鼠标移入、键盘聚焦、或点右上角暂停键。
-   可访问性要求的是「有机制能停下自动运动的内容」，这里三条都满足，且不依赖那个开关。 */
-
-/* timeline + about */
-.tl{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-bottom:46px}
-.tl-s{position:relative;padding-top:24px}
-.tl-s::before{content:"";position:absolute;top:6px;left:0;right:-26px;height:1px;background:var(--line)}
-.tl-s:last-child::before{right:0}
-.tl-d{position:absolute;top:0;left:0;width:14px;height:14px;border-radius:50%;border:1.5px solid var(--faint);background:var(--paper)}
-.tl-s:last-child .tl-d{border-color:var(--accent);background:var(--accent);box-shadow:0 0 0 4px rgba(15,157,76,.16)}
-.tl-no{font:500 11px/1 var(--mono);color:var(--faint);letter-spacing:.18em;margin:0 0 8px}
-.tl-s:last-child .tl-no{color:var(--accent)}
-.tl-nm{font-size:16.5px;font-weight:700;margin:0 0 6px}
-.tl-ds{margin:0;font-size:13.5px;color:var(--muted)}
-.about p{max-width:700px;margin:0 0 15px;color:var(--ink2)}
-.about p:last-child{margin-bottom:0}
-
-/* contact */
-.contact{background:var(--deep);border-radius:18px;padding:46px 42px;color:#fff;
-  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:28px}
-.contact h3{margin:0 0 8px;font-size:21px;font-weight:700}
-.contact p{margin:0;font-size:13.5px;color:rgba(255,255,255,.65);max-width:420px}
-.c-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.c-btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:999px;font-size:13.5px;font-weight:600;
-  text-decoration:none;cursor:pointer;border:1px solid rgba(255,255,255,.24);color:#fff;background:transparent;font-family:var(--sans);
-  transition:border-color .15s ease,color .15s ease,transform .15s ease,background .15s ease}
-.c-btn:hover{border-color:var(--accent-br);color:var(--accent-br);transform:translateY(-1px)}
-.c-btn.solid{background:var(--accent-br);border-color:var(--accent-br);color:#08160c}
-.c-btn.solid:hover{color:#08160c}
-.c-btn .k{font-family:var(--mono);font-size:12.5px;font-weight:400}
-.c-actions,.c-btn,.c-btn .k{min-width:0;max-width:100%}
-.c-btn .k{overflow-wrap:anywhere}
-
-footer{background:var(--deep);border-top:1px solid rgba(255,255,255,.1);padding:24px 0 30px}
-.foot{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;font-size:12.5px;color:rgba(255,255,255,.42)}
-.foot a{margin-left:auto;color:rgba(255,255,255,.78);text-decoration:none;padding:8px 0}
-.foot a:hover{color:var(--accent-br)}
-
-.js .rv{opacity:0;transform:translateY(16px);transition:opacity .55s ease,transform .55s ease}
-.js .rv.in{opacity:1;transform:none}
-
-@media (prefers-reduced-motion: reduce){
-  html{scroll-behavior:auto}
-  .js .rv{opacity:1;transform:none;transition:none}
-  .eyebrow .pulse{animation:none}
-  .card,.card .cover img{transition:none}
-}
-@media (max-width:860px){
-  .hero{padding:112px 0 64px}
-  .hero #fx2{opacity:.45}
-  .hero h1 .dim{color:rgba(255,255,255,.7)}
-  .hero-grid{grid-template-columns:minmax(0,1fr);gap:34px}
-  .hero-visual{width:min(100%,560px);justify-self:center}
-  .hero-stats{gap:16px 32px;margin-bottom:28px}
-  .hero-sub{margin-bottom:24px}
-  .tl{grid-template-columns:1fr;gap:0}
-  .tl-s{padding:0 0 28px 28px}
-  .tl-s::before{top:15px;bottom:-2px;left:7px;right:auto;width:1px;height:auto}
-  .tl-s:last-child{padding-bottom:0}
-  .tl-s:last-child::before{display:none}
-}
-@media (max-width:620px){
-  .sec{padding:58px 0}
-  .hero{padding:102px 0 52px}
-  .hero-grid{gap:30px}
-  .hero .eyebrow{font-size:11px;line-height:1.45;letter-spacing:.1em;margin-bottom:18px}
-  .hero h1{margin-bottom:18px}
-  .hero-sub{margin-bottom:22px;text-wrap:pretty}
-  .hero-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:24px}
-  .stat .n{font-size:22px}
-  .stat .l{font-size:12px;line-height:1.5;text-wrap:balance}
-  .actions{gap:12px}
-  .actions .btn{padding:12px 20px}
-  .hv-tag{left:12px;bottom:-12px;font-size:11px;letter-spacing:.04em}
-  .contact{padding:32px 24px}
-  .c-actions{width:100%}
-  .c-btn{width:100%;justify-content:center;padding:12px 10px}
-  .nav-links{gap:20px}
-  .brand{font-size:17px}
-  .nav-links a{font-size:15px;display:inline-flex;align-items:center;min-height:44px}
-  .cards{grid-template-columns:1fr}
-}
-@media (max-width:375px){
-  .container{width:calc(100% - 36px)}
-  .nav-links{gap:14px}
-  .hero .eyebrow{font-size:10px}
-  .actions .btn{padding-inline:16px}
-  .contact,.card .body{padding-inline:16px}
-  .wall-head{letter-spacing:.1em}
-  .wall-head .marq-btn{margin-left:10px}
-  .foot{font-size:12px;column-gap:12px}
-}
-
-/* ===== 首屏背景：远景虚焦层 + 近景活粒子（双层景深）=====
-   取代原先的全量 canvas 粒子。原实现实测：每秒 51,039 次 stroke、每帧约 1,700 条连线、
-   每秒 5 万个临时 rgba 字符串（GC 一直在追），整屏还跑一层 mask-image 合成；
-   实测主线程占用 40.9%，这才是"掉帧、偶发闪烁、偶尔整片冻住"的真因（新版降到 11.1%）。
-
-   只留一张静态图也不行：整块图做明暗呼吸，粒子之间没有相对位移，看着像"照片在动"。
-   所以分两层——
-     #fx   远景：一张 800×284、模糊过的星尘图（32 KB），只做极慢视差（44 秒一个来回）
-     #fx2  近景：canvas，170 颗粒子各自漂、就近连线，是真的在动
-   两层叠出景深；canvas 万一初始化失败或被省电策略停掉，远景那张还在，不会白屏。
-
-   底部渐隐已经烘进图片的 alpha 通道，所以不再需要 mask-image。 */
-#fx{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.5;
-  background:url(img/hero-far.webp) center top / cover no-repeat;
-  animation:fx-drift 44s ease-in-out infinite alternate;
-  will-change:transform}
-#fx2{position:absolute;inset:0;z-index:1;pointer-events:none;
-  display:block;width:100%;height:100%}
-/* 光晕层：DOM 里排最后，画在上面，做一层很淡的绿光洗。 */
-.hero-halo{position:absolute;inset:0;z-index:1;pointer-events:none;
-  background:radial-gradient(60% 55% at 20% 6%,rgba(30,215,96,.13) 0%,rgba(30,215,96,0) 70%);
-  animation:halo-breathe 11s ease-in-out infinite}
-/* 视差从 scale 1.03 起步：位移 1% = 14.4px，单边放大余量 21.6px，不会露出图边 */
-@keyframes fx-drift{from{transform:translate3d(0,0,0) scale(1.03)}
-  to{transform:translate3d(-1%,-.6%,0) scale(1.06)}}
-@keyframes halo-breathe{0%,100%{opacity:.34}50%{opacity:.70}}
-/* 远景这张本来就是虚焦的，窄屏 cover 放大到 1.55× 也看不出来，
-   所以不再需要单独的竖版素材（省掉一个 213 KB 的文件和一条断点规则）。 */
-
-/* ⚠️ 这里**故意不写** prefers-reduced-motion 的降级分支，CSS 层和 canvas 层都不跟随，
-   与站点其它动效（.marq）口径一致。原因不是"忘了"，是踩过的坑：
-   本机 Windows 关了"辅助功能›视觉效果›动画效果" → Chrome 常驻上报 reduce=true，
-   一写降级分支，首屏在开发机上永远是静止的，看起来像"改了没生效"。
-   而且这层动的幅度很小（粒子漂移 0.2px/帧、视差 1%），不属于会引起前庭不适的那类。
-   真要停：把 #fx 的 animation 那行删掉、并在 canvas 脚本开头直接 return，两行的事。 */
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>khalilzheng · 让哑设备开口说话</title>
+  <meta name="description" content="广州 · IoT 项目经理，专注暖通智能化和系统集成。查看暖枢、IoT 智能运维与 PathFinder Lab 的案例和交互演示。">
+  <meta name="theme-color" content="#101113">
+  <link rel="canonical" href="https://khalilzheng.cn/">
+  <meta property="og:title" content="khalilzheng · 让哑设备开口说话">
+  <meta property="og:description" content="广州 · IoT 项目经理，专注暖通智能化和系统集成。查看暖枢、IoT 智能运维与 PathFinder Lab 的案例和交互演示。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://khalilzheng.cn/">
+  <meta property="og:image" content="https://khalilzheng.cn/img/building.webp">
+  <meta property="og:image:alt" content="khalilzheng · 让哑设备开口说话">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="site.css">
+  <script defer src="site.js"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org", "@type": "Person",
+    "name": "Khalil Zheng", "alternateName": "khalilzheng",
+    "url": "https://khalilzheng.cn/", "jobTitle": "IoT 项目经理",
+    "description": "暖通智能化与物联网系统集成",
+    "address": { "@type": "PostalAddress", "addressLocality": "广州", "addressCountry": "CN" },
+    "sameAs": ["https://github.com/khalilyong221"]
+  }
+  </script>
 </head>
-<body>
-
-<nav class="nav" id="nav" aria-label="主导航">
-  <div class="container nav-in">
-    <a class="brand on-deep" href="#top"><i></i>khalilzheng</a>
-    <div class="nav-links">
-      <a class="on-deep" href="#works">作品</a>
-      <a class="on-deep" href="#about">经历</a>
-      <a class="on-deep" href="#contact">联系</a>
-    </div>
-  </div>
-</nav>
-
-<header class="hero" id="top">
-  <!-- 首屏背景：远景静态粒子图（#fx） + 近景轻量粒子（#fx2），说明见上方注释 -->
-  <div id="fx" aria-hidden="true"></div>
-  <canvas id="fx2" aria-hidden="true"></canvas>
-  <div class="hero-halo" aria-hidden="true"></div>
-  
-  <div class="container hero-c">
-    <div class="hero-grid">
-      <div>
-        <p class="eyebrow"><span class="pulse"></span>IoT · HVAC Intelligence · Guangzhou</p>
-        <h1>让<span class="dim">哑设备</span><br><span class="lit">开口说话</span></h1>
-        <p class="hero-sub"><b>IoT 项目经理 · 暖通智能化系统集成</b><br>把冷机、水泵和末端设备接入系统，让运维人员能从数据中发现设备异常。</p>
-        <div class="hero-stats">
-          <div class="stat"><span class="n">6 年</span><span class="l">暖通与物联网</span></div>
-          <div class="stat"><span class="n">3 个</span><span class="l">独立项目作品</span></div>
-          <div class="stat"><span class="n">全链路</span><span class="l">从设备到平台</span></div>
-        </div>
-        <div class="actions">
-          <a class="btn btn-p" href="#works">看看作品 ↓</a>
-          <a class="btn btn-g" href="#contact">聊聊合作</a>
-        </div>
-      </div>
-      <div class="hero-visual" aria-hidden="true">
-        <div class="hv-frame"><img src="img/ns-1-console.webp" width="1200" height="750" alt=""></div>
-        <span class="hv-tag">暖通 · 楼宇自控 · 工业物联</span>
-      </div>
-    </div>
-  </div>
+<body id="top">
+<a href="#main" class="skip">跳到正文</a>
+<header class="mast">
+  <a class="wordmark" href="#top" aria-label="khalilzheng 首页"><img src="favicon.svg" width="42" height="34" alt="">khalilzheng</a>
+  <nav aria-label="主导航">
+    <a href="#works">作品</a>
+    <a href="#about">经历</a>
+    <a href="#contact">联系 <svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+  </nav>
 </header>
-
-<main>
-
-<section class="sec" id="works" style="padding-top:72px">
-  <div class="container">
-    <h2 class="sec-label rv"><span class="idx">01</span>作品 · Selected Work</h2>
-    <div class="cards">
-      <article class="card rv">
-        <div class="cover"><img src="img/iot-1-dashboard.webp" width="1200" height="810" loading="lazy" alt="IoT 智能运维驾驶舱"></div>
-        <div class="body">
-          <div class="ttl"><span class="t">IoT Operations Center</span><span class="d">AI 运维平台</span></div>
-          <p class="ds">从一条设备告警出发，定位故障、分析可能原因，再派发工单。平台原型覆盖工业园区、楼宇自控与智能家居，工业场景模拟了 1,000 台设备。</p>
-          <div class="tags"><span>多场景运维</span><span>地图定位</span><span>辅助诊断</span></div>
-          <div class="card-links">
-            <a class="case-link" href="/demo/" aria-label="查看案例，IoT 智能运维平台">查看案例 <span aria-hidden="true">→</span></a>
-            <a class="try-link" href="https://khalilzheng.cn/iot-dashboard-demo/demo.html" target="_blank" rel="noopener noreferrer" aria-label="在线体验，IoT 运维导览（新窗口）">在线体验 <span aria-hidden="true">↗</span></a>
-          </div>
-        </div>
-      </article>
-
-      <article class="card rv">
-        <div class="cover"><img src="img/ns-1-console.webp" width="1200" height="750" loading="lazy" alt="暖枢服务商中控台"></div>
-        <div class="body">
-          <div class="ttl"><span class="t">暖枢 NUANSHU</span><span class="d">暖通智能化平台</span></div>
-          <p class="ds">模拟一个家庭的暖通售后流程。业主授权后，服务商可以远程诊断设备。打开中控台、业主端和墙面面板，就能看到三端的状态同步变化。</p>
-          <div class="tags"><span>三端协同</span><span>暖通温控</span><span>月度健康报告</span></div>
-          <div class="card-links">
-            <a class="case-link" href="/nuanshu/" aria-label="查看案例，暖枢 NUANSHU">查看案例 <span aria-hidden="true">→</span></a>
-            <a class="try-link" href="https://khalilzheng.cn/nuanshu-hvac-platform/showcase.html" target="_blank" rel="noopener noreferrer" aria-label="在线体验，暖枢三端导览（新窗口）">在线体验 <span aria-hidden="true">↗</span></a>
-          </div>
-        </div>
-      </article>
-
-      <article class="card rv">
-        <div class="cover"><img src="img/pf-1-astar.webp" width="1200" height="780" loading="lazy" alt="PathFinder Lab：A* 在随机迷宫中求解"></div>
-        <div class="body">
-          <div class="ttl"><span class="t">PathFinder Lab</span><span class="d">寻路算法可视化</span></div>
-          <p class="ds">零依赖的纯前端寻路算法可视化工具：BFS、DFS、Dijkstra 与 A* 在同一张 945 节点的网格上逐帧呈现搜索过程，随机迷宫内置、速度可调。</p>
-          <div class="tags"><span>算法可视化</span><span>逐帧回放</span><span>零依赖单文件</span></div>
-          <div class="card-links">
-            <a class="case-link" href="/pathfinder/" aria-label="查看案例，PathFinder Lab">查看案例 <span aria-hidden="true">→</span></a>
-            <a class="try-link" href="https://khalilzheng.cn/pathfinder-lab/" target="_blank" rel="noopener noreferrer" aria-label="在线体验，PathFinder Lab（新窗口）">在线体验 <span aria-hidden="true">↗</span></a>
-          </div>
-        </div>
-      </article>
-    </div>
-  </div>
-</section>
-
-<section class="wall">
-  <div class="container wall-head">
-    <span>/ PROJECT SCREENS · <b>共 15 张</b></span>
-    <span>REAL UI · NOT MOCKUPS<button class="marq-btn" id="marqBtn" type="button" aria-controls="marq"><i></i><span id="marqBtnTxt">暂停流动</span></button></span>
-  </div>
-  <!-- 无缝流动：轨道里放两套相同的图，动画整体左移 -50%（正好一套），接缝处不会有断点。
-       第二套对读屏器隐藏、alt 置空，避免同一张图被念两遍。纯 CSS 驱动，没有 JS 参与。 -->
-  <div class="marq" id="marq">
-    <div class="marq-track">
-      <img fetchpriority="high" decoding="async" src="img/iot-1-dashboard.webp" alt="IoT 智能运维驾驶舱">
-      <img decoding="async" src="img/ns-1-console.webp" alt="暖枢服务商中控台：全国项目运营大屏">
-      <img decoding="async" src="img/pf-1-astar.webp" alt="PathFinder Lab：A* 求解随机迷宫">
-      <img decoding="async" src="img/iot-2-map.webp" alt="全国设备分布图，按区域逐级定位">
-      <img decoding="async" src="img/ns-3-panel.webp" alt="硬件中控面板首页">
-      <img decoding="async" src="img/iot-4-ai.webp" alt="AI 根因分析：置信度排序与处置建议">
-      <img decoding="async" src="img/ns-4-monitor.webp" alt="暖枢中控台运行监测：设备台账与遥测曲线">
-      <img decoding="async" src="img/pf-2-dijkstra.webp" alt="Dijkstra 搜索范围">
-      <img decoding="async" src="img/iot-5-topology.webp" alt="园区设备拓扑与网关链路">
-      <img decoding="async" src="img/ns-6-lock.webp" alt="硬件面板锁屏：窗边暖光插画与生活提醒">
-      <img decoding="async" src="img/iot-3-device.webp" alt="单台设备完整档案">
-      <img decoding="async" src="img/ns-2-app.webp" alt="业主端小程序首页">
-      <img decoding="async" src="img/pf-3-bfs.webp" alt="BFS 逐层扩散">
-      <img decoding="async" src="img/iot-6-scenes.webp" alt="用户端 HomeFlow 全屋智能场景">
-      <img decoding="async" src="img/ns-5-report.webp" alt="月度系统健康报告">
-      <img loading="lazy" decoding="async" src="img/iot-1-dashboard.webp" alt="" aria-hidden="true">
-      <img loading="lazy" decoding="async" src="img/ns-1-console.webp" alt="" aria-hidden="true">
-      <img loading="lazy" decoding="async" src="img/pf-1-astar.webp" alt="" aria-hidden="true">
-      <img loading="lazy" decoding="async" src="img/iot-2-map.webp" alt="" aria-hidden="true">
-      <img loading="lazy" decoding="async" src="img/ns-3-panel.webp" alt="" aria-hidden="true">
-      <img loading="lazy" decoding="async" src="img/iot-4-ai.webp" alt="" aria-hidden="true">
-      <img loading="lazy" decoding="async" src="img/ns-4-monitor.webp" alt="" aria-hidden="true">
-      <img loading="lazy" decoding="async" src="img/pf-2-dijkstra.webp" alt="" aria-hidden="true">
-      <img loading="lazy" decoding="async" src="img/iot-5-topology.webp" alt="" aria-hidden="true">
-      <img loading="lazy" decoding="async" src="img/ns-6-lock.webp" alt="" aria-hidden="true">
-      <img loading="lazy" decoding="async" src="img/iot-3-device.webp" alt="" aria-hidden="true">
-      <img loading="lazy" decoding="async" src="img/ns-2-app.webp" alt="" aria-hidden="true">
-      <img loading="lazy" decoding="async" src="img/pf-3-bfs.webp" alt="" aria-hidden="true">
-      <img loading="lazy" decoding="async" src="img/iot-6-scenes.webp" alt="" aria-hidden="true">
-      <img loading="lazy" decoding="async" src="img/ns-5-report.webp" alt="" aria-hidden="true">
-    </div>
-  </div>
-</section>
-
-<section class="sec sec-paper" id="about">
-  <div class="container">
-    <h2 class="sec-label rv"><span class="idx">02</span>经历 · Path</h2>
-    <div class="tl rv">
-      <div class="tl-s">
-        <span class="tl-d"></span>
-        <p class="tl-no">STEP 01</p>
-        <h3 class="tl-nm">幕墙工程现场</h3>
-        <p class="tl-ds">从现场施工管理起步，在工地和图纸之间积累工程手感。</p>
-      </div>
-      <div class="tl-s">
-        <span class="tl-d"></span>
-        <p class="tl-no">STEP 02</p>
-        <h3 class="tl-nm">ERP 实施</h3>
-        <p class="tl-ds">转向业务系统落地，理解客户流程与数据如何在系统里跑起来。</p>
-      </div>
-      <div class="tl-s">
-        <span class="tl-d"></span>
-        <p class="tl-no">NOW</p>
-        <h3 class="tl-nm">IoT 项目交付</h3>
-        <p class="tl-ds">独立带 IoT 项目落地，现场设备、上位系统、数据链路这条线基本都趟过。</p>
+<main id="main">
+  <section class="hero" aria-label="作品导览" aria-roledescription="轮播">
+    <div class="slide current">
+      <picture><source media="(max-width:680px)" srcset="img/mobile.webp"><img src="img/building.webp" srcset="img/building-sm.webp 1200w, img/building.webp 1956w" sizes="100vw" alt="" width="1956" height="804" fetchpriority="high"></picture>
+      <div class="intro">
+        <p class="eyebrow">IoT 项目经理 <span>/</span> 暖通智能化</p>
+        <h1 class="headline">让哑设备<br>开口说话</h1>
+        <a class="primary" href="#works">查看作品 <svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M5 5l14 14M5 19h14V5"/></svg></a>
       </div>
     </div>
-    <div class="about rv">
-      <p>六年暖通智能化与物联网系统集成经验，从现场施工管理做到系统交付。做过幕墙工程现场、ERP 实施，也独立带过 IoT 项目落地——现场设备、上位系统、数据链路这条线基本都趟过。</p>
-      <p>关注楼宇自控与设备侧的智能化：把冷机、水泵、末端这些“哑设备”接进系统，让运行数据真正被人用起来。</p>
-    </div>
-  </div>
-</section>
-
-<section class="sec" id="contact">
-  <div class="container">
-    <h2 class="sec-label rv"><span class="idx">03</span>联系 · Reach Out</h2>
-    <div class="contact rv">
-      <div>
-        <h3>聊聊你的设备</h3>
-        <p>楼宇自控、设备接入或数据链路相关的事，欢迎随时找我。</p>
-      </div>
-      <div class="c-actions">
-        <a class="c-btn solid" href="mailto:khalilyong221@gmail.com">✉ <span class="k">khalilyong221@gmail.com</span></a>
-        <a class="c-btn" href="https://github.com/khalilyong221" target="_blank" rel="noopener noreferrer">GitHub 主页 <span aria-hidden="true">↗</span></a>
+    <div class="slide" inert aria-hidden="true">
+      <img src="img/operations.webp" srcset="img/operations-sm.webp 800w, img/operations.webp 1536w" sizes="100vw" alt="" width="1536" height="1024" decoding="async">
+      <div class="intro">
+        <p class="eyebrow">工业物联网 <span>/</span> 设备运维</p>
+        <h2 class="headline">从告警到<br>故障定位</h2>
+        <a class="primary" href="/demo/">查看运维案例 <svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M5 5l14 14M5 19h14V5"/></svg></a>
       </div>
     </div>
-  </div>
-</section>
-
+    <div class="slide" inert aria-hidden="true">
+      <img src="img/pathfinder.webp" srcset="img/pathfinder-sm.webp 800w, img/pathfinder.webp 1536w" sizes="100vw" alt="" width="1536" height="1024" decoding="async">
+      <div class="intro">
+        <p class="eyebrow">算法可视化 <span>/</span> PathFinder Lab</p>
+        <h2 class="headline">让每一步<br>清晰可见</h2>
+        <a class="primary" href="/pathfinder/">查看寻路案例 <svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M5 5l14 14M5 19h14V5"/></svg></a>
+      </div>
+    </div>
+    <div class="controls" hidden>
+      <div class="counter" aria-live="polite" aria-atomic="true"><span data-current>01</span><span class="rule"></span>03</div>
+      <button data-prev aria-label="上一张"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M15.5 4 7.5 12l8 8"/></svg></button>
+      <button data-next aria-label="下一张"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M8.5 4l8 8-8 8"/></svg></button>
+    </div>
+  </section>
+  <section id="works" class="work">
+    <h2 class="section-title">精选作品 <span lang="en">Selected work</span></h2>
+    <div class="projects">
+    <article class="project-card">
+      <a href="/nuanshu/" class="project-link" aria-label="查看暖枢 NUANSHU案例">
+        <img src="img/nuanshu.webp" srcset="img/nuanshu-sm.webp 800w, img/nuanshu.webp 1536w" sizes="(max-width: 680px) 100vw, 33vw" alt="" width="1536" height="1024" decoding="async">
+        <h3>暖枢 NUANSHU</h3>
+      </a>
+      <a class="launch" href="https://khalilzheng.cn/nuanshu-hvac-platform/showcase.html" target="_blank" rel="noopener noreferrer" aria-label="在线体验暖枢 NUANSHU（新窗口）"><span>在线体验</span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    </article>
+    <article class="project-card">
+      <a href="/demo/" class="project-link" aria-label="查看IoT 智能运维案例">
+        <img src="img/operations.webp" srcset="img/operations-sm.webp 800w, img/operations.webp 1536w" sizes="(max-width: 680px) 100vw, 33vw" alt="" width="1536" height="1024" decoding="async">
+        <h3>IoT 智能运维</h3>
+      </a>
+      <a class="launch" href="https://khalilzheng.cn/iot-dashboard-demo/demo.html" target="_blank" rel="noopener noreferrer" aria-label="在线体验IoT 智能运维（新窗口）"><span>在线体验</span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    </article>
+    <article class="project-card">
+      <a href="/pathfinder/" class="project-link" aria-label="查看PathFinder Lab案例">
+        <img src="img/pathfinder.webp" srcset="img/pathfinder-sm.webp 800w, img/pathfinder.webp 1536w" sizes="(max-width: 680px) 100vw, 33vw" alt="" width="1536" height="1024" decoding="async">
+        <h3>PathFinder Lab</h3>
+      </a>
+      <a class="launch" href="https://khalilzheng.cn/pathfinder-lab/" target="_blank" rel="noopener noreferrer" aria-label="在线体验PathFinder Lab（新窗口）"><span>在线体验</span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    </article>
+    </div>
+  </section>
+  <section id="about" class="about">
+    <h2 class="section-title">经历 <span lang="en">Experience</span></h2>
+    <div class="profile">
+      <h3>从工程现场到物联网交付<span>.</span></h3>
+      <p>我是 Khalil Zheng，常驻广州。过去 6 年，我专注暖通智能化与物联网集成，把现场设备接入系统，让运维人员能从数据中发现问题。</p>
+    </div>
+    <ol class="timeline">
+      <li><h4>幕墙工程现场</h4><p>从施工管理起步，跟进图纸与现场施工。</p></li>
+      <li><h4>ERP 实施</h4><p>梳理客户业务流程，推动系统落地。</p></li>
+      <li><h4>IoT 项目交付</h4><p>负责设备接入、系统联调和项目交付。</p></li>
+    </ol>
+  </section>
+  <section id="contact" class="contact">
+    <h2 class="section-title">联系 <span lang="en">Contact</span></h2>
+    <div><a href="mailto:khalilyong221@gmail.com">khalilyong221@gmail.com <svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    <a class="" href="https://github.com/khalilyong221" target="_blank" rel="noopener noreferrer">GitHub<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
+  </section>
 </main>
-
-<footer>
-  <div class="container foot">
-    <span>© 2026 khalilzheng · 广州</span>
-    <a href="#top">回到顶部 ↑</a>
-  </div>
-</footer>
-
-<script>
-(function(){
-  'use strict';
-  var nav = document.getElementById('nav');
-  var deepSections = [document.querySelector('.hero'), document.querySelector('.wall')];
-  function onScroll(){
-    var scrolled = window.scrollY > 10;
-    nav.classList.toggle('scrolled', scrolled);
-    // ⚠️ 必须叠加 !scrolled：顶栏一旦有了自己的白底，背后是什么颜色就无关了，
-    //    否则「已滚动 → 白底」+「在深色区范围内 → 白字」= 白底白字，导航栏直接消失。
-    var y = window.scrollY + 40;
-    var onDeep = !scrolled && deepSections.some(function(s){
-      return s && y >= s.offsetTop && y <= s.offsetTop + s.offsetHeight;
-    });
-    document.querySelectorAll('.nav .on-deep').forEach(function(el){
-      el.style.color = onDeep ? '' : 'var(--ink)';
-    });
-  }
-  window.addEventListener('scroll', onScroll, {passive:true}); onScroll();
-
-  function revealAll(){
-    document.querySelectorAll('.rv').forEach(function(el){ el.classList.add('in'); });
-  }
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function(es){
-      es.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-    }, {threshold:.12});
-    document.querySelectorAll('.rv').forEach(function(el){ io.observe(el); });
-    // 兜底：观察器万一不回调（老浏览器 / 布局异常），1.5s 后强制全部显示，避免整页空白
-    setTimeout(function(){ if (!document.querySelector('.rv.in')) revealAll(); }, 1500);
-  } else {
-    revealAll();
-  }
-})();
-
-/* ── 截图墙是纯 CSS 无限流动（见 .marq 与 @keyframes marq-run）──
-   唯一的 JS 是页眉那个暂停键：在容器上挂 .is-paused，CSS 负责真的停下。 */
-(function(){
-  'use strict';
-  var btn = document.getElementById('marqBtn');
-  var box = document.getElementById('marq');
-  if (!btn || !box) return;
-  var txt = document.getElementById('marqBtnTxt');
-  var running = true;
-  btn.addEventListener('click', function(){
-    running = !running;
-    box.classList.toggle('is-paused', !running);
-    btn.classList.toggle('is-off', !running);
-    txt.textContent = running ? '暂停流动' : '继续流动';
-  });
-})();
-</script>
-
-<script>
-/* 首屏近景粒子 —— 精简版（远景那张静态图由 #fx 承担，这里只负责"真的在动"）
- *
- * 旧实现实测：51,039 stroke/s、4,772 drawImage/s、每帧约 1,700 条连线、
- * 每秒 5 万个临时 rgba 字符串（GC 一直追），加上 safePaint 连续 5 次异常就 stop()
- * —— 那才是"时有时无、偶尔冻住"的真因。这版逐条对上：
- *   1. 粒子数按面积缩放，桌面约 170 颗（旧版 220，视觉密度接近）
- *   2. 连线走网格哈希只查邻近 9 格，每颗最多连 5 条；
- *      线段先按「颜色 × 透明度档」归并进 65 个桶，整帧最多 65 次 beginPath+stroke
- *      （旧版是每根线一次，每秒 51,039 次 —— 这是最大的一笔账）
- *   3. 颜色/透明度字符串**全部预生成**成常量表，运行期一次都不拼（GC 归零）
- *   4. 光点用预渲染 sprite + drawImage，不逐帧 arc()+fill()+shadowBlur
- *   5. 30fps 封顶、卡顿不追帧；IntersectionObserver 判出视口即停；页面隐藏即停
- *   6. **不跟随鼠标** —— 旧版 pointermove 让连线朝指针汇聚，静帧里看着像故障
- *   7. 任何一帧抛异常只丢这一帧，**绝不 stop()**（旧版那行是"画面冻住"的来源）
- *   8. 初始化失败 → canvas 不显示，下面那张虚焦远景图照常兜底，不会白屏
- *
- * 实测（1440×900，5 秒窗口，headless Chrome）：主线程占用 40.9% → 11.1%，
- * 脚本时间 234ms → 87ms，stroke 调用 51,039/s → 1,684/s。
- */
-(function () {
-  'use strict';
-  var cv = document.getElementById('fx2');
-  var hero = document.querySelector('.hero');
-  if (!cv || !hero) return;
-  var ctx = null;
-  try { ctx = cv.getContext('2d'); } catch (e) { ctx = null; }
-  if (!ctx) { cv.style.display = 'none'; return; }
-
-  var DPR = Math.min(window.devicePixelRatio || 1, 2);
-  var W = 0, H = 0;
-
-  // 预生成 5 色 × 13 档透明度 = 65 个常量字符串
-  var RGB = ['30,215,96', '90,200,235', '167,139,250', '255,124,148', '255,190,86'];
-  // 配色权重：绿压到一半以上（原版也是绿线压倒性多数），其余四色只做点缀，
-  // 否则五色均分出来的是一张彩色折线图，不像一块发光的网。
-  var PICK = [0,0,0,0,0,0,0,0,0,1,1,1,2,2,2,3,4];
-  var STEPS = 13, LINE = [], DOT = [];
-  for (var ci = 0; ci < RGB.length; ci++) {
-    LINE[ci] = []; DOT[ci] = [];
-    for (var s = 0; s < STEPS; s++) {
-      var a = (s / (STEPS - 1)).toFixed(3);
-      LINE[ci].push('rgba(' + RGB[ci] + ',' + (a * 0.88).toFixed(3) + ')');
-      DOT[ci].push('rgba(' + RGB[ci] + ',' + (0.35 + a * 0.65).toFixed(3) + ')');
-    }
-  }
-
-  // 预渲染光点 sprite：48×48 径向渐变，每色一张，运行期只做 drawImage
-  var SPR = [];
-  for (var k0 = 0; k0 < RGB.length; k0++) {
-    var sc = document.createElement('canvas');
-    sc.width = sc.height = 48;
-    var g2 = sc.getContext('2d');
-    var grd = g2.createRadialGradient(24, 24, 0, 24, 24, 24);
-    grd.addColorStop(0, 'rgba(' + RGB[k0] + ',1)');
-    grd.addColorStop(.35, 'rgba(' + RGB[k0] + ',.55)');
-    grd.addColorStop(1, 'rgba(' + RGB[k0] + ',0)');
-    g2.fillStyle = grd; g2.fillRect(0, 0, 48, 48);
-    SPR.push(sc);
-  }
-
-  var LINK_D = 175, LINK_D2 = LINK_D * LINK_D, CELL = LINK_D, MAX_LINK = 5;
-  var P = [];
-  var running = false, raf = 0, lastT = 0, visible = false;
-  var FRAME = 1000 / 30;
-
-  function build() {
-    var n = Math.max(30, Math.min(170, Math.round(W * H / 5800)));
-    P = [];
-    for (var i = 0; i < n; i++) {
-      var ang = Math.random() * Math.PI * 2, sp = .2 + Math.random() * .45;
-      P.push({
-        x: Math.random() * W, y: Math.random() * H,
-        vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp,
-        r: 1.2 + Math.random() * 1.8,
-        c: PICK[(Math.random() * PICK.length) | 0],
-        ph: Math.random() * Math.PI * 2
-      });
-    }
-  }
-
-  function resize() {
-    var r = hero.getBoundingClientRect();
-    W = Math.round(r.width); H = Math.round(r.height);
-    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
-    cv.style.width = W + 'px'; cv.style.height = H + 'px';
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    build();
-  }
-
-  // 线段缓冲池：按「颜色 × 透明度档」预分 65 个桶，绘图时每桶只 beginPath + stroke 一次。
-  // 旧版是每根线一次 beginPath + stroke（每秒 51,039 次），这里是每帧最多 65 次。
-  var BUFS = [];
-  for (var bi = 0; bi < RGB.length * STEPS; bi++) BUFS.push([]);
-
-  function paint(t) {
-    ctx.clearRect(0, 0, W, H);
-    var i, j, p, q, k, gx, gy, key, dx, dy, d2, d, al;
-    var grid = {};
-
-    for (i = 0; i < P.length; i++) {
-      p = P[i];
-      p.x += p.vx; p.y += p.vy;
-      if (p.x < -20) p.x = W + 20; else if (p.x > W + 20) p.x = -20;
-      if (p.y < -20) p.y = H + 20; else if (p.y > H + 20) p.y = -20;
-      gx = (p.x / CELL) | 0; gy = (p.y / CELL) | 0;
-      key = gx + ',' + gy;
-      if (grid[key]) grid[key].push(i); else grid[key] = [i];
-    }
-
-    // 只收集线段坐标，不在这里画
-    for (i = 0; i < BUFS.length; i++) BUFS[i].length = 0;
-    for (i = 0; i < P.length; i++) {
-      p = P[i];
-      gx = (p.x / CELL) | 0; gy = (p.y / CELL) | 0;
-      var made = 0;
-      for (var ox = -1; ox <= 1 && made < MAX_LINK; ox++) {
-        for (var oy = -1; oy <= 1 && made < MAX_LINK; oy++) {
-          var bucket = grid[(gx + ox) + ',' + (gy + oy)];
-          if (!bucket) continue;
-          for (k = 0; k < bucket.length && made < MAX_LINK; k++) {
-            j = bucket[k];
-            if (j <= i) continue;
-            q = P[j];
-            dx = q.x - p.x; dy = q.y - p.y;
-            d2 = dx * dx + dy * dy;
-            if (d2 > LINK_D2) continue;
-            d = Math.sqrt(d2);
-            al = ((1 - d / LINK_D) * (STEPS - 1)) | 0;
-            if (al < 0) al = 0;
-            var buf = BUFS[p.c * STEPS + al];
-            buf.push(p.x, p.y, q.x, q.y);
-            made++;
-          }
-        }
-      }
-    }
-
-    // 每桶一次描边
-    ctx.lineWidth = 1;
-    for (i = 0; i < BUFS.length; i++) {
-      var b = BUFS[i];
-      if (!b.length) continue;
-      ctx.strokeStyle = LINE[(i / STEPS) | 0][i % STEPS];
-      ctx.beginPath();
-      for (k = 0; k < b.length; k += 4) {
-        ctx.moveTo(b[k], b[k + 1]);
-        ctx.lineTo(b[k + 2], b[k + 3]);
-      }
-      ctx.stroke();
-    }
-
-    for (i = 0; i < P.length; i++) {
-      p = P[i];
-      d = p.r * 6;
-      ctx.globalAlpha = 0.76 + 0.24 * Math.sin(t / 4200 + p.ph);
-      ctx.drawImage(SPR[p.c], p.x - d / 2, p.y - d / 2, d, d);
-    }
-    ctx.globalAlpha = 1;
-  }
-
-  function loop(t) {
-    if (!running) return;
-    raf = requestAnimationFrame(loop);
-    if (t - lastT < FRAME - 2) return;          // 30fps 封顶，卡顿时直接丢帧、不追帧
-    lastT = t;
-    try { paint(t); } catch (e) { /* 只丢这一帧，绝不永久停 */ }
-  }
-
-  function start() {
-    if (running || !visible || document.hidden) return;
-    running = true; lastT = 0;
-    raf = requestAnimationFrame(loop);
-  }
-  function stop() {
-    running = false;
-    if (raf) cancelAnimationFrame(raf);
-    raf = 0;
-  }
-
-  // 出视口即停：IntersectionObserver 比每帧 getBoundingClientRect 便宜得多，也更准
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(function (es) {
-      visible = es[0].isIntersecting;
-      if (visible) start(); else stop();
-    }, { threshold: 0 }).observe(hero);
-  } else {
-    visible = true;
-  }
-
-  document.addEventListener('visibilitychange', function () {
-    if (document.hidden) stop(); else start();
-  });
-
-  var rt = 0;
-  window.addEventListener('resize', function () {
-    clearTimeout(rt);
-    rt = setTimeout(function () {
-      resize();
-      if (!running) { try { paint(0); } catch (e) {} }
-      start();
-    }, 180);
-  });
-
-  resize();
-  try { paint(0); } catch (e) {}
-  start();
-})();
-</script>
-
+<footer><span>© 2026 khalilzheng · 广州</span><a href="#top">回到顶部 <svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M12 21V3m-8 8 8-8 8 8"/></svg></a></footer>
 </body>
 </html>

@@ -1,324 +1,131 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>IoT 智能运维平台 · khalilzheng</title>
-<meta name="description" content="把工业园区、楼宇自控与全屋家居三类场景接进同一张图。">
-<meta name="theme-color" content="#0a1410">
-<meta property="og:title" content="IoT 智能运维平台 · khalilzheng">
-<meta property="og:description" content="把工业园区、楼宇自控与全屋家居三类场景接进同一张图。">
-<meta property="og:type" content="article">
-<meta property="og:url" content="https://khalilzheng.cn/demo/">
-<meta property="og:image" content="https://khalilzheng.cn/og-demo.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="IoT 智能运维平台 · khalilzheng">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<style>
-:root{
-  --bg:#ffffff; --paper:#f5f7f4;
-  --ink:#0f1512; --ink2:#3d4b44; --muted:#6b7a72; --faint:#9aa8a1;
-  --line:rgba(15,21,18,.13); --line-s:rgba(15,21,18,.07);
-  --deep:#0a1410; --accent:#0f9d4c; --accent-br:#1ed760;
-  --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
-  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-html,body{margin:0;padding:0}
-body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.72;-webkit-font-smoothing:antialiased}
-a{color:inherit}
-img{max-width:100%;height:auto;display:block}
-::selection{background:rgba(30,215,96,.3)}
-a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.container{width:min(1140px,calc(100% - 48px));margin:0 auto}
-
-/* ── 顶栏（与首页同一套） ── */
-.nav{position:fixed;top:0;left:0;right:0;z-index:20;border-bottom:1px solid transparent;transition:background .25s ease,border-color .25s ease,box-shadow .25s ease}
-.nav.scrolled{background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom-color:var(--line);box-shadow:0 1px 14px rgba(15,21,18,.05)}
-.nav-in{height:72px;display:flex;align-items:center;justify-content:space-between}
-.brand{display:flex;align-items:center;gap:11px;font:500 20px/1 var(--mono);letter-spacing:.04em;text-decoration:none}
-.brand i{width:9px;height:9px;border-radius:50%;background:var(--accent-br);box-shadow:0 0 0 5px rgba(30,215,96,.18)}
-.nav-links{display:flex;gap:32px;align-items:center}
-.nav-links a{font-size:16px;text-decoration:none;color:var(--muted);transition:color .15s ease}
-.nav-links a:hover{color:var(--accent)}
-.nav .on-deep{color:rgba(255,255,255,.72)}
-.nav .on-deep:hover{color:var(--accent-br)}
-.nav .on-deep .brand{color:#fff}
-
-/* ── 项目头（沿用首页 hero 的深色渐变，让透明顶栏可读） ── */
-.p-hero{position:relative;overflow:hidden;padding:142px 0 72px;color:#fff;
-  background:radial-gradient(120% 150% at 18% 0%,#153626 0%,#0a1410 52%,#070c0a 100%)}
-.p-hero::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
-  background-image:radial-gradient(rgba(30,215,96,.16) 1px,transparent 1px);background-size:34px 34px;
-  -webkit-mask-image:linear-gradient(to bottom,#000,transparent 78%);mask-image:linear-gradient(to bottom,#000,transparent 78%)}
-.p-hero .container{position:relative;z-index:2}
-.eyebrow{display:flex;align-items:center;gap:10px;font:500 12px/1 var(--mono);letter-spacing:.22em;
-  color:rgba(255,255,255,.6);text-transform:uppercase;margin:0 0 22px}
-.eyebrow .pulse{width:7px;height:7px;border-radius:50%;background:var(--accent-br);box-shadow:0 0 10px rgba(30,215,96,.9);animation:beat 2.4s ease-in-out infinite}
-@keyframes beat{0%,100%{opacity:1}50%{opacity:.35}}
-.p-hero h1{margin:0 0 16px;font-size:clamp(32px,5vw,48px);font-weight:700;letter-spacing:-.02em;line-height:1.16}
-.p-hero h1 .lit{color:var(--accent-br)}
-.p-sub{max-width:660px;margin:0 0 32px;color:rgba(255,255,255,.8);font-size:16px}
-.p-meta{display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:0;list-style:none}
-.p-meta li{display:flex;align-items:center;gap:8px;padding:8px 15px;border-radius:999px;
-  border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.04);
-  font-size:12.5px;color:rgba(255,255,255,.78)}
-.p-meta li b{font:600 11px/1 var(--mono);letter-spacing:.1em;color:var(--accent-br);text-transform:uppercase}
-.back{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:rgba(255,255,255,.6);
-  text-decoration:none;margin-bottom:26px}
-.back:hover{color:var(--accent-br)}
-
-/* ── 内容栏 ── */
-main{display:block}
-.sec{padding:72px 0}
-.sec-paper{background:var(--paper)}
-.sec-label{display:flex;align-items:center;gap:14px;font:500 12px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--faint);margin:0 0 30px}
-.sec-label::after{content:"";flex:1;height:1px;background:var(--line)}
-.lead{max-width:760px;margin:0 0 8px;font-size:17px;line-height:1.85;color:var(--ink2)}
-.lead b{color:var(--ink);font-weight:600}
-.lead-tail{margin:14px 0 0;font-size:13.5px;color:var(--muted)}
-
-/* 截图 + 文字 */
-.shots{display:flex;flex-direction:column;gap:76px;margin-top:8px}
-.shot{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:44px;align-items:center}
-.shot.rev .shot-fig{order:2}
-.shot.rev .shot-txt{order:1}
-/* 并排组：图占满整行，文字落到图下方 —— 否则并排两图各被压到约 300px，细节不可读 */
-.shot.wide{grid-template-columns:1fr;gap:30px}
-.shot.wide .shot-fig{order:1}
-.shot.wide .shot-txt{order:2;max-width:820px}
-.shot-fig{margin:0}
-.shot-fig .frame{border-radius:12px;overflow:hidden;border:1px solid var(--line);
-  background:#0b1013;box-shadow:0 18px 44px rgba(15,21,18,.14)}
-.shot-fig img{width:100%}
-.shot-fig figcaption{margin-top:12px;font:400 12px/1.6 var(--mono);color:var(--faint);letter-spacing:.02em}
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.idx{font:600 11.5px/1 var(--mono);letter-spacing:.2em;color:var(--accent);margin:0 0 12px}
-.shot-txt h2{margin:0 0 14px;font-size:22px;font-weight:600;letter-spacing:-.01em;line-height:1.35}
-.shot-txt p{margin:0 0 14px;color:var(--ink2);font-size:15px}
-.shot-txt p:last-child{margin-bottom:0}
-.pts{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
-.pts li{position:relative;padding-left:20px;font-size:14px;color:var(--ink2)}
-.pts li::before{content:"▶";position:absolute;left:0;top:0;font-size:9px;line-height:1.95;color:var(--accent)}
-.pts li b{color:var(--ink);font-weight:600}
-
-/* 项目信息表 */
-.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
-table{border-collapse:collapse;width:100%;min-width:640px;font-size:14px}
-th,td{text-align:left;padding:14px 18px;border-bottom:1px solid var(--line-s);vertical-align:top}
-tr:last-child th,tr:last-child td{border-bottom:0}
-th{width:132px;background:var(--paper);color:var(--muted);font:500 11.5px/1.7 var(--mono);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
-td{color:var(--ink2)}
-td b{color:var(--ink);font-weight:600}
-.tbl-hint{margin:10px 0 0;font-size:12px;color:var(--faint)}
-
-/* 其它作品 */
-.more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:26px}
-.m-card{display:block;text-decoration:none;border:1px solid var(--line);border-radius:12px;
-  padding:22px;background:#fff;transition:border-color .15s ease,transform .15s ease,box-shadow .15s ease}
-.m-card:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 12px 30px rgba(15,21,18,.08)}
-.m-card .k{font:600 11px/1 var(--mono);letter-spacing:.18em;color:var(--faint);text-transform:uppercase}
-.m-card h3{margin:12px 0 8px;font-size:16px;font-weight:600}
-.m-card p{margin:0;font-size:13.5px;color:var(--muted)}
-.m-card .go{display:inline-block;margin-top:12px;font-size:13px;color:var(--accent);font-weight:600}
-.m-card.now{border-color:var(--accent);background:var(--paper)}
-
-/* 页脚（与首页同一套） */
-footer{background:var(--deep);border-top:1px solid rgba(255,255,255,.1);padding:24px 0 30px}
-.foot{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;font-size:12.5px;color:rgba(255,255,255,.42)}
-.foot .grow{flex:1}
-.foot a{color:rgba(255,255,255,.62);text-decoration:none}
-.foot a:hover{color:var(--accent-br)}
-
-@media (max-width:860px){
-  .shot{grid-template-columns:1fr;gap:24px}
-  .shot.rev .shot-fig{order:1}
-  .shot.rev .shot-txt{order:2}
-  .more{grid-template-columns:1fr}
-  .sec{padding:56px 0}
-  .p-hero{padding:122px 0 56px}
-  .shots{gap:56px}
-}
-@media (max-width:640px){
-  .nav-links{gap:20px}
-  .brand{font-size:17px}
-  .nav-links a{font-size:15px}
-  .container{width:calc(100% - 36px)}
-  .duo{grid-template-columns:1fr}
-}
-</style>
-<link rel="stylesheet" href="../project-links.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>IoT 智能运维 · khalilzheng</title>
+  <meta name="description" content="从一条异常告警出发，找出可能的故障原因，再把任务交给现场人员。">
+  <meta name="theme-color" content="#101113">
+  <link rel="canonical" href="https://khalilzheng.cn/demo/">
+  <meta property="og:title" content="IoT 智能运维 · khalilzheng">
+  <meta property="og:description" content="从一条异常告警出发，找出可能的故障原因，再把任务交给现场人员。">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://khalilzheng.cn/demo/">
+  <meta property="og:image" content="https://khalilzheng.cn/img/operations.webp">
+  <meta property="og:image:alt" content="IoT 智能运维 · khalilzheng">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../site.css">
+  <script defer src="../site.js"></script>
 </head>
-<body>
-
-<nav class="nav" id="nav" aria-label="主导航">
-  <div class="container nav-in">
-    <a class="brand on-deep" href="/"><i></i>khalilzheng</a>
-    <div class="nav-links">
-      <a class="on-deep" href="/#works">作品</a>
-      <a class="on-deep" href="/#about">经历</a>
-      <a class="on-deep" href="/#contact">联系</a>
-    </div>
-  </div>
-</nav>
-
-<header class="p-hero">
-  <div class="container">
-    <a class="back" href="/">← 返回首页 · 全部作品</a>
-    <p class="eyebrow"><span class="pulse"></span>01 / IOT OPERATIONS CENTER</p>
-    <h1>IoT 智能运维平台</h1>
-    <p class="p-sub">把工业园区、楼宇自控与全屋家居三类场景接进同一张图。</p>
-    <ul class="p-meta"><li><b>角色</b>产品设计与前端实现</li><li><b>工业演示</b>5 个区域 · 1,000 台模拟设备</li><li><b>技术</b>HTML · CSS · JavaScript（零依赖）</li></ul>
-    <div class="project-links">
-      <a class="primary" href="https://khalilzheng.cn/iot-dashboard-demo/demo.html" target="_blank" rel="noopener noreferrer">3 分钟导览 <span aria-hidden="true">↗</span></a>
-      <a href="https://github.com/khalilyong221/iot-dashboard-demo" target="_blank" rel="noopener noreferrer">GitHub 源码 <span aria-hidden="true">↗</span></a>
-    </div>
-  </div>
+<body id="top" class="project-page">
+<a href="#main" class="skip">跳到正文</a>
+<header class="mast">
+  <a class="wordmark" href="/" aria-label="khalilzheng 首页"><img src="../favicon.svg" width="42" height="34" alt="">khalilzheng</a>
+  <nav aria-label="主导航">
+    <a href="/#works">作品</a>
+    <a href="/#about">经历</a>
+    <a href="/#contact">联系 <svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+  </nav>
 </header>
-
-<main>
-  <section class="sec">
-    <div class="container">
-      <h2 class="sec-label">概述 · Overview</h2>
-      <p class="lead">当园区设备发出告警，运维人员如何判断是设备故障，还是网关掉线？导览会带你从一条异常记录出发，查看设备读数和网关拓扑，核对可能的原因，再进入工单处理。</p>
-      <p class="lead-tail">原型在浏览器中模拟设备、遥测数据和告警。也可以直接打开驾驶舱，自由切换工业、楼宇和家居场景。</p>
-      <div class="demo-links">
-        <a href="https://khalilzheng.cn/iot-dashboard-demo/" target="_blank" rel="noopener noreferrer">打开运维驾驶舱 <span aria-hidden="true">↗</span></a>
-      </div>
+<main id="main">
+  <section class="case-head demo">
+    <img src="../img/operations.webp" srcset="../img/operations-sm.webp 800w, ../img/operations.webp 1536w" sizes="100vw" alt="" width="1536" height="1024" fetchpriority="high">
+    <div class="case-copy">
+      <a class="back" href="/#works"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M15.5 4 7.5 12l8 8"/></svg> 精选作品</a>
+      <p class="eyebrow">工业物联网<span>/</span>交互原型</p>
+      <h1 class="headline">IoT 智能运维</h1>
+      <p class="summary">从一条异常告警出发，找出可能的故障原因，再把任务交给现场人员。</p>
+      <div class="actions"><a class="primary" href="https://khalilzheng.cn/iot-dashboard-demo/demo.html" target="_blank" rel="noopener noreferrer">3 分钟导览<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a> <a class="source" href="https://github.com/khalilyong221/iot-dashboard-demo" target="_blank" rel="noopener noreferrer">GitHub 源码<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
     </div>
   </section>
-
-  <section class="sec sec-paper">
-    <div class="container">
-      <h2 class="sec-label">界面 · Screens</h2>
-      <div class="shots">
-<article class="shot">
-  <figure class="shot-fig">
-    <div class="frame"><img src="../img/iot-1-dashboard.webp" width="1200" height="810" loading="lazy" alt="工业 / 楼宇 / 家居 三场景切换 · LIVE TOPOLOGY · ALERT FEED"></div>
-    <figcaption>工业 / 楼宇 / 家居 三场景切换 · LIVE TOPOLOGY · ALERT FEED</figcaption>
-  </figure>
-  <div class="shot-txt">
-    <p class="idx">01 / 05</p>
-    <h2>智能运维驾驶舱</h2>
-    <p>整个平台的入口视图。设备总数、在线率、异常与活跃告警、园区设备态势、实时事件流和今日运营快照全部收在一屏里，右上角一键切换工业、楼宇、家居三类场景。</p>
-    <ul class="pts"><li><b>工业场景模拟数据</b> · 5 个区域，1,000 台设备</li><li><b>初始在线率</b> · 930 台在线，占 93%</li></ul>
-  </div>
-</article>
-<article class="shot rev">
-  <figure class="shot-fig">
-    <div class="frame"><img src="../img/iot-2-map.webp" width="1200" height="810" loading="lazy" alt="全国设备分布地图与区域筛选"></div>
-    <figcaption>从区域分布定位到单台设备</figcaption>
-  </figure>
-  <div class="shot-txt">
-    <p class="idx">02 / 05</p>
-    <h2>在地图上定位异常设备</h2>
-    <p>从全国分布图逐级缩小范围，选中设备就能查看读数，无需再到设备列表中查找。</p>
-    <ul class="pts"><li><b>区域定位</b> · 省、市、县逐级查看</li><li><b>设备卡片</b> · 展示当前模拟读数</li></ul>
-  </div>
-</article>
-<article class="shot">
-  <figure class="shot-fig">
-    <div class="frame"><img src="../img/iot-5-topology.webp" width="1200" height="810" loading="lazy" alt="网关与下挂设备按链路绘制 · TOPOLOGY"></div>
-    <figcaption>网关与下挂设备按链路绘制 · TOPOLOGY</figcaption>
-  </figure>
-  <div class="shot-txt">
-    <p class="idx">03 / 05</p>
-    <h2>园区设备态势拓扑</h2>
-    <p>把网关和它下挂的设备按真实链路画出来。哪个网关掉了、哪条支路断了，看一眼拓扑就知道——比在设备列表里逐个比对快得多。</p>
-    <ul class="pts"><li><b>链路视角</b> —— 网关 → 支路 → 末端设备</li><li><b>故障定位</b> —— 从告警直接落到具体链路</li></ul>
-  </div>
-</article>
-<article class="shot rev">
-  <figure class="shot-fig">
-    <div class="frame"><img src="../img/iot-3-device.webp" width="1200" height="1459" loading="lazy" alt="设备档案 · 以「泵站控制器 0445 / IOT-0445」为例"></div>
-    <figcaption>设备档案 · 以「泵站控制器 0445 / IOT-0445」为例</figcaption>
-  </figure>
-  <div class="shot-txt">
-    <p class="idx">04 / 05</p>
-    <h2>单台设备的完整档案</h2>
-    <p>一台设备的所有东西挂在一起：基本信息、点位、历史曲线、事件与工单。排查时不用在几个系统之间来回找同一台设备的资料。</p>
-    <ul class="pts"><li><b>一物一档</b> —— 点位 / 曲线 / 事件 / 工单同页</li><li><b>可回放</b> —— 历史数据能倒回去看当时发生了什么</li></ul>
-  </div>
-</article>
-<article class="shot">
-  <figure class="shot-fig">
-    <div class="frame"><img src="../img/iot-4-ai.webp" width="1200" height="810" loading="lazy" alt="AI ROOT CAUSE · 置信度排序与处置建议"></div>
-    <figcaption>AI ROOT CAUSE · 置信度排序与处置建议</figcaption>
-  </figure>
-  <div class="shot-txt">
-    <p class="idx">05 / 05</p>
-    <h2>辅助诊断与根因分析</h2>
-    <p>原型按预设规则为可能的故障原因排序。以图中的泵站控制器为例，系统首先提示检查网关连接，运维人员可以核对网关在线状态和丢包情况，再决定如何处理。</p>
-    <ul class="pts"><li><b>输出形式</b> —— 候选根因 + 置信度 + 处置建议</li><li><b>人的位置</b> —— 由人做最后决策，工具只给判断依据</li></ul>
-  </div>
-</article>
-      </div>
-    </div>
+  <section class="guide">
+    <div><h2>动手体验</h2><p>选择工业、楼宇或家居场景。点击告警中的设备，再对照网络拓扑与历史读数，判断同一网关下是否有多台设备同时离线。</p></div>
+    <div class="entries"><a class="" href="https://khalilzheng.cn/iot-dashboard-demo/" target="_blank" rel="noopener noreferrer">打开运维驾驶舱<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
   </section>
-
-  <section class="sec">
-    <div class="container">
-      <h2 class="sec-label">项目信息 · At a Glance</h2>
-      <div class="tbl-wrap">
-        <table>
-          <tbody>
-<tr><th>项目名称</th><td><b>IoT 智能运维平台</b> · 智能运维驾驶舱</td></tr>
-<tr><th>覆盖场景</th><td>工业园区 · 楼宇自控 · 智能家居</td></tr>
-<tr><th>工业演示数据</th><td>5 个区域 · 1,000 台设备 · 初始在线 930 台（93%）</td></tr>
-<tr><th>模拟协议</th><td>LoRaWAN · Modbus TCP · NB-IoT · MQTT</td></tr>
-<tr><th>演示形式</th><td>可交互的前端原型，数据由浏览器生成</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="tbl-hint">← 窄屏可左右滑动查看完整表格 →</p>
+  <section class="gallery" aria-label="项目界面">
+    <h2 class="section-title">界面实览 <span lang="en">Interface</span></h2>
+    <div class="rail" aria-label="选择界面" hidden>
+      <button data-show="0" aria-pressed="true">运维驾驶舱</button>
+      <button data-show="1" aria-pressed="false">区域定位</button>
+      <button data-show="2" aria-pressed="false">从网关找到设备</button>
+      <button data-show="3" aria-pressed="false">单台设备档案</button>
+      <button data-show="4" aria-pressed="false">辅助诊断</button>
+      <button data-show="5" aria-pressed="false">家庭场景</button>
     </div>
+    <figure class="frame">
+      <a href="../img/iot-1-dashboard.webp" class="enlarge" aria-label="放大查看运维驾驶舱">
+        <img src="../img/iot-1-dashboard.webp" alt="IoT 智能运维 · 运维驾驶舱" >
+        <span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></span>
+      </a>
+      <figcaption><small>01 / 06</small><h3>运维驾驶舱</h3><p>在同一屏查看设备总数、在线率、异常与活跃告警。切换场景后，拓扑和事件列表会一起更新。</p></figcaption>
+    </figure>
+    <figure class="frame">
+      <a href="../img/iot-2-map.webp" class="enlarge" aria-label="放大查看区域定位">
+        <img src="../img/iot-2-map.webp" alt="IoT 智能运维 · 区域定位" loading="lazy">
+        <span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></span>
+      </a>
+      <figcaption><small>02 / 06</small><h3>区域定位</h3><p>在地图上按省、市、县逐级缩小范围。点选设备即可查看当前读数，减少在列表和地图之间的切换。</p></figcaption>
+    </figure>
+    <figure class="frame">
+      <a href="../img/iot-5-topology.webp" class="enlarge" aria-label="放大查看从网关找到设备">
+        <img src="../img/iot-5-topology.webp" alt="IoT 智能运维 · 从网关找到设备" loading="lazy">
+        <span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></span>
+      </a>
+      <figcaption><small>03 / 06</small><h3>从网关找到设备</h3><p>按通信链路展示网关和下挂设备。遇到多台设备同时离线时，可以先检查它们是否共用一个网关。</p></figcaption>
+    </figure>
+    <figure class="frame">
+      <a href="../img/iot-3-device.webp" class="enlarge" aria-label="放大查看单台设备档案">
+        <img src="../img/iot-3-device.webp" alt="IoT 智能运维 · 单台设备档案" loading="lazy">
+        <span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></span>
+      </a>
+      <figcaption><small>04 / 06</small><h3>单台设备档案</h3><p>以泵站控制器 0445 为例，对照点位读数、历史曲线、事件与工单，回看告警前后的设备状态。</p></figcaption>
+    </figure>
+    <figure class="frame">
+      <a href="../img/iot-4-ai.webp" class="enlarge" aria-label="放大查看辅助诊断">
+        <img src="../img/iot-4-ai.webp" alt="IoT 智能运维 · 辅助诊断" loading="lazy">
+        <span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></span>
+      </a>
+      <figcaption><small>05 / 06</small><h3>辅助诊断</h3><p>原型按预设规则对候选原因排序，并给出检查建议。运维人员核实网关的连接和丢包情况后，再决定如何处理。</p></figcaption>
+    </figure>
+    <figure class="frame">
+      <a href="../img/iot-6-scenes.webp" class="enlarge" aria-label="放大查看家庭场景">
+        <img src="../img/iot-6-scenes.webp" alt="IoT 智能运维 · 家庭场景" loading="lazy">
+        <span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></span>
+      </a>
+      <figcaption><small>06 / 06</small><h3>家庭场景</h3><p>在家庭视图中按房间浏览设备、切换生活场景，集中查看需要处理的设备异常。</p></figcaption>
+    </figure>
+    <div class="project-note"><strong>产品设计与前端实现</strong><p>浏览器模拟设备、遥测和告警。工业场景包含 5 个区域、1,000 台设备，初始在线 930 台。</p></div>
   </section>
-
-  <section class="sec sec-paper">
-    <div class="container">
-      <h2 class="sec-label">其他作品 · More Work</h2>
-      <div class="more">
-    <a class="m-card now" href="/demo/"><span class="k">demo</span><h3>IoT Operations Center</h3><p>工业 / 楼宇 / 家居三场景统一的运维平台</p><span class="go">当前页面</span></a>
-    <a class="m-card" href="/nuanshu/"><span class="k">nuanshu</span><h3>暖枢 NUANSHU</h3><p>三端物联网暖通运维平台</p><span class="go">进入 →</span></a>
-    <a class="m-card" href="/pathfinder/"><span class="k">pathfinder</span><h3>PathFinder Lab</h3><p>寻路算法可视化实验室</p><span class="go">进入 →</span></a>
-      </div>
+  <section class="work more">
+    <h2 class="section-title">其他作品 <span lang="en">More work</span></h2>
+    <div class="projects">
+    <article class="project-card">
+      <a href="/nuanshu/" class="project-link" aria-label="查看暖枢 NUANSHU案例">
+        <img src="../img/nuanshu.webp" srcset="../img/nuanshu-sm.webp 800w, ../img/nuanshu.webp 1536w" sizes="(max-width: 680px) 100vw, 33vw" alt="" width="1536" height="1024" decoding="async">
+        <h3>暖枢 NUANSHU</h3>
+      </a>
+      <a class="launch" href="https://khalilzheng.cn/nuanshu-hvac-platform/showcase.html" target="_blank" rel="noopener noreferrer" aria-label="在线体验暖枢 NUANSHU（新窗口）"><span>在线体验</span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    </article>
+    <article class="project-card">
+      <a href="/pathfinder/" class="project-link" aria-label="查看PathFinder Lab案例">
+        <img src="../img/pathfinder.webp" srcset="../img/pathfinder-sm.webp 800w, ../img/pathfinder.webp 1536w" sizes="(max-width: 680px) 100vw, 33vw" alt="" width="1536" height="1024" decoding="async">
+        <h3>PathFinder Lab</h3>
+      </a>
+      <a class="launch" href="https://khalilzheng.cn/pathfinder-lab/" target="_blank" rel="noopener noreferrer" aria-label="在线体验PathFinder Lab（新窗口）"><span>在线体验</span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    </article>
     </div>
   </section>
 </main>
-
-<footer>
-  <div class="container foot">
-    <span>© 2026 khalilzheng · 广州</span>
-    <span class="grow"></span>
-    <a href="/">返回首页</a>
+<dialog aria-label="界面大图">
+  <form method="dialog"><button aria-label="关闭大图" autofocus><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M4 4l16 16M20 4 4 20"/></svg></button></form>
+  <div class="zoom-content"></div>
+  <div class="zoom-tools">
+    <button data-step="-1" aria-label="上一张"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M15.5 4 7.5 12l8 8"/></svg></button>
+    <span aria-live="polite"></span>
+    <button data-step="1" aria-label="下一张"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M8.5 4l8 8-8 8"/></svg></button>
   </div>
-</footer>
-<script>
-(function(){
-  'use strict';
-  var nav = document.getElementById('nav');
-  var deepSections = [document.querySelector('.p-hero')];
-  function onScroll(){
-    var scrolled = window.scrollY > 10;
-    nav.classList.toggle('scrolled', scrolled);
-    // ⚠️ 必须叠加 !scrolled：顶栏一旦有了自己的白底，背后是什么颜色就无关了，
-    //    否则「已滚动 → 白底」+「在深色项目头范围内 → 白字」= 白底白字，导航栏直接消失。
-    var y = window.scrollY + 40;
-    var onDeep = !scrolled && deepSections.some(function(s){
-      return s && y >= s.offsetTop && y <= s.offsetTop + s.offsetHeight;
-    });
-    document.querySelectorAll('.nav .on-deep').forEach(function(el){
-      el.style.color = onDeep ? '' : 'var(--ink)';
-    });
-  }
-  window.addEventListener('scroll', onScroll, {passive:true}); onScroll();
-})();
-</script>
+</dialog>
+<footer><span>© 2026 khalilzheng · 广州</span><a href="#top">回到顶部 <svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M12 21V3m-8 8 8-8 8 8"/></svg></a></footer>
 </body>
 </html>

@@ -1,337 +1,131 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>暖枢 NUANSHU · khalilzheng</title>
-<meta name="description" content="三端物联网暖通运维平台 —— 服务商中控台 · 业主端小程序 · 硬件中控面板。">
-<meta name="theme-color" content="#0a1410">
-<meta property="og:title" content="暖枢 NUANSHU · khalilzheng">
-<meta property="og:description" content="三端物联网暖通运维平台 —— 服务商中控台 · 业主端小程序 · 硬件中控面板。">
-<meta property="og:type" content="article">
-<meta property="og:url" content="https://khalilzheng.cn/nuanshu/">
-<meta property="og:image" content="https://khalilzheng.cn/og-nuanshu.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="暖枢 NUANSHU · khalilzheng">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<style>
-:root{
-  --bg:#ffffff; --paper:#f5f7f4;
-  --ink:#0f1512; --ink2:#3d4b44; --muted:#6b7a72; --faint:#9aa8a1;
-  --line:rgba(15,21,18,.13); --line-s:rgba(15,21,18,.07);
-  --deep:#0a1410; --accent:#0f9d4c; --accent-br:#1ed760;
-  --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
-  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-html,body{margin:0;padding:0}
-body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.72;-webkit-font-smoothing:antialiased}
-a{color:inherit}
-img{max-width:100%;height:auto;display:block}
-::selection{background:rgba(30,215,96,.3)}
-a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.container{width:min(1140px,calc(100% - 48px));margin:0 auto}
-
-/* ── 顶栏（与首页同一套） ── */
-.nav{position:fixed;top:0;left:0;right:0;z-index:20;border-bottom:1px solid transparent;transition:background .25s ease,border-color .25s ease,box-shadow .25s ease}
-.nav.scrolled{background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom-color:var(--line);box-shadow:0 1px 14px rgba(15,21,18,.05)}
-.nav-in{height:72px;display:flex;align-items:center;justify-content:space-between}
-.brand{display:flex;align-items:center;gap:11px;font:500 20px/1 var(--mono);letter-spacing:.04em;text-decoration:none}
-.brand i{width:9px;height:9px;border-radius:50%;background:var(--accent-br);box-shadow:0 0 0 5px rgba(30,215,96,.18)}
-.nav-links{display:flex;gap:32px;align-items:center}
-.nav-links a{font-size:16px;text-decoration:none;color:var(--muted);transition:color .15s ease}
-.nav-links a:hover{color:var(--accent)}
-.nav .on-deep{color:rgba(255,255,255,.72)}
-.nav .on-deep:hover{color:var(--accent-br)}
-.nav .on-deep .brand{color:#fff}
-
-/* ── 项目头（沿用首页 hero 的深色渐变，让透明顶栏可读） ── */
-.p-hero{position:relative;overflow:hidden;padding:142px 0 72px;color:#fff;
-  background:radial-gradient(120% 150% at 18% 0%,#153626 0%,#0a1410 52%,#070c0a 100%)}
-.p-hero::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
-  background-image:radial-gradient(rgba(30,215,96,.16) 1px,transparent 1px);background-size:34px 34px;
-  -webkit-mask-image:linear-gradient(to bottom,#000,transparent 78%);mask-image:linear-gradient(to bottom,#000,transparent 78%)}
-.p-hero .container{position:relative;z-index:2}
-.eyebrow{display:flex;align-items:center;gap:10px;font:500 12px/1 var(--mono);letter-spacing:.22em;
-  color:rgba(255,255,255,.6);text-transform:uppercase;margin:0 0 22px}
-.eyebrow .pulse{width:7px;height:7px;border-radius:50%;background:var(--accent-br);box-shadow:0 0 10px rgba(30,215,96,.9);animation:beat 2.4s ease-in-out infinite}
-@keyframes beat{0%,100%{opacity:1}50%{opacity:.35}}
-.p-hero h1{margin:0 0 16px;font-size:clamp(32px,5vw,48px);font-weight:700;letter-spacing:-.02em;line-height:1.16}
-.p-hero h1 .lit{color:var(--accent-br)}
-.p-sub{max-width:660px;margin:0 0 32px;color:rgba(255,255,255,.8);font-size:16px}
-.p-meta{display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:0;list-style:none}
-.p-meta li{display:flex;align-items:center;gap:8px;padding:8px 15px;border-radius:999px;
-  border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.04);
-  font-size:12.5px;color:rgba(255,255,255,.78)}
-.p-meta li b{font:600 11px/1 var(--mono);letter-spacing:.1em;color:var(--accent-br);text-transform:uppercase}
-.back{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:rgba(255,255,255,.6);
-  text-decoration:none;margin-bottom:26px}
-.back:hover{color:var(--accent-br)}
-
-/* ── 内容栏 ── */
-main{display:block}
-.sec{padding:72px 0}
-.sec-paper{background:var(--paper)}
-.sec-label{display:flex;align-items:center;gap:14px;font:500 12px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--faint);margin:0 0 30px}
-.sec-label::after{content:"";flex:1;height:1px;background:var(--line)}
-.lead{max-width:760px;margin:0 0 8px;font-size:17px;line-height:1.85;color:var(--ink2)}
-.lead b{color:var(--ink);font-weight:600}
-.lead-tail{margin:14px 0 0;font-size:13.5px;color:var(--muted)}
-
-/* 截图 + 文字 */
-.shots{display:flex;flex-direction:column;gap:76px;margin-top:8px}
-.shot{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:44px;align-items:center}
-.shot.rev .shot-fig{order:2}
-.shot.rev .shot-txt{order:1}
-/* 并排组：图占满整行，文字落到图下方 —— 否则并排两图各被压到约 300px，细节不可读 */
-.shot.wide{grid-template-columns:1fr;gap:30px}
-.shot.wide .shot-fig{order:1}
-.shot.wide .shot-txt{order:2;max-width:820px}
-.shot-fig{margin:0}
-.shot-fig .frame{border-radius:12px;overflow:hidden;border:1px solid var(--line);
-  background:#0b1013;box-shadow:0 18px 44px rgba(15,21,18,.14)}
-.shot-fig img{width:100%}
-.shot-fig figcaption{margin-top:12px;font:400 12px/1.6 var(--mono);color:var(--faint);letter-spacing:.02em}
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.idx{font:600 11.5px/1 var(--mono);letter-spacing:.2em;color:var(--accent);margin:0 0 12px}
-.shot-txt h2{margin:0 0 14px;font-size:22px;font-weight:600;letter-spacing:-.01em;line-height:1.35}
-.shot-txt p{margin:0 0 14px;color:var(--ink2);font-size:15px}
-.shot-txt p:last-child{margin-bottom:0}
-.pts{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
-.pts li{position:relative;padding-left:20px;font-size:14px;color:var(--ink2)}
-.pts li::before{content:"▶";position:absolute;left:0;top:0;font-size:9px;line-height:1.95;color:var(--accent)}
-.pts li b{color:var(--ink);font-weight:600}
-
-/* 项目信息表 */
-.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
-table{border-collapse:collapse;width:100%;min-width:640px;font-size:14px}
-th,td{text-align:left;padding:14px 18px;border-bottom:1px solid var(--line-s);vertical-align:top}
-tr:last-child th,tr:last-child td{border-bottom:0}
-th{width:132px;background:var(--paper);color:var(--muted);font:500 11.5px/1.7 var(--mono);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
-td{color:var(--ink2)}
-td b{color:var(--ink);font-weight:600}
-.tbl-hint{margin:10px 0 0;font-size:12px;color:var(--faint)}
-
-/* 其它作品 */
-.more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:26px}
-.m-card{display:block;text-decoration:none;border:1px solid var(--line);border-radius:12px;
-  padding:22px;background:#fff;transition:border-color .15s ease,transform .15s ease,box-shadow .15s ease}
-.m-card:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 12px 30px rgba(15,21,18,.08)}
-.m-card .k{font:600 11px/1 var(--mono);letter-spacing:.18em;color:var(--faint);text-transform:uppercase}
-.m-card h3{margin:12px 0 8px;font-size:16px;font-weight:600}
-.m-card p{margin:0;font-size:13.5px;color:var(--muted)}
-.m-card .go{display:inline-block;margin-top:12px;font-size:13px;color:var(--accent);font-weight:600}
-.m-card.now{border-color:var(--accent);background:var(--paper)}
-
-/* 页脚（与首页同一套） */
-footer{background:var(--deep);border-top:1px solid rgba(255,255,255,.1);padding:24px 0 30px}
-.foot{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;font-size:12.5px;color:rgba(255,255,255,.42)}
-.foot .grow{flex:1}
-.foot a{color:rgba(255,255,255,.62);text-decoration:none}
-.foot a:hover{color:var(--accent-br)}
-
-@media (max-width:860px){
-  .shot{grid-template-columns:1fr;gap:24px}
-  .shot.rev .shot-fig{order:1}
-  .shot.rev .shot-txt{order:2}
-  .more{grid-template-columns:1fr}
-  .sec{padding:56px 0}
-  .p-hero{padding:122px 0 56px}
-  .shots{gap:56px}
-}
-@media (max-width:640px){
-  .nav-links{gap:20px}
-  .brand{font-size:17px}
-  .nav-links a{font-size:15px}
-  .container{width:calc(100% - 36px)}
-  .duo{grid-template-columns:1fr}
-}
-</style>
-<link rel="stylesheet" href="../project-links.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>暖枢 NUANSHU · khalilzheng</title>
+  <meta name="description" content="服务商如何在业主授权下，远程处理一次地暖故障？">
+  <meta name="theme-color" content="#101113">
+  <link rel="canonical" href="https://khalilzheng.cn/nuanshu/">
+  <meta property="og:title" content="暖枢 NUANSHU · khalilzheng">
+  <meta property="og:description" content="服务商如何在业主授权下，远程处理一次地暖故障？">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://khalilzheng.cn/nuanshu/">
+  <meta property="og:image" content="https://khalilzheng.cn/img/nuanshu.webp">
+  <meta property="og:image:alt" content="暖枢 NUANSHU · khalilzheng">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../site.css">
+  <script defer src="../site.js"></script>
 </head>
-<body>
-
-<nav class="nav" id="nav" aria-label="主导航">
-  <div class="container nav-in">
-    <a class="brand on-deep" href="/"><i></i>khalilzheng</a>
-    <div class="nav-links">
-      <a class="on-deep" href="/#works">作品</a>
-      <a class="on-deep" href="/#about">经历</a>
-      <a class="on-deep" href="/#contact">联系</a>
-    </div>
-  </div>
-</nav>
-
-<header class="p-hero">
-  <div class="container">
-    <a class="back" href="/">← 返回首页 · 全部作品</a>
-    <p class="eyebrow"><span class="pulse"></span>02 / NUANSHU HVAC IOT</p>
-    <h1>暖枢 NUANSHU</h1>
-    <p class="p-sub">三端物联网暖通运维平台 —— 服务商中控台 · 业主端小程序 · 硬件中控面板。</p>
-    <ul class="p-meta"><li><b>角色</b>产品设计与前端开发（AI 辅助）</li><li><b>形式</b>三端交互原型 · 同一浏览器内联动</li><li><b>技术</b>HTML · CSS · JavaScript（零依赖）</li></ul>
-    <div class="project-links">
-      <a class="primary" href="https://khalilzheng.cn/nuanshu-hvac-platform/showcase.html" target="_blank" rel="noopener noreferrer">三端体验指南 <span aria-hidden="true">↗</span></a>
-      <a href="https://github.com/khalilyong221/nuanshu-hvac-platform" target="_blank" rel="noopener noreferrer">GitHub 源码 <span aria-hidden="true">↗</span></a>
-    </div>
-  </div>
+<body id="top" class="project-page">
+<a href="#main" class="skip">跳到正文</a>
+<header class="mast">
+  <a class="wordmark" href="/" aria-label="khalilzheng 首页"><img src="../favicon.svg" width="42" height="34" alt="">khalilzheng</a>
+  <nav aria-label="主导航">
+    <a href="/#works">作品</a>
+    <a href="/#about">经历</a>
+    <a href="/#contact">联系 <svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+  </nav>
 </header>
-
-<main>
-  <section class="sec">
-    <div class="container">
-      <h2 class="sec-label">概述 · Overview</h2>
-      <p class="lead">面向暖通（HVAC）行业的物联网运维产品：服务商用中控台管理全国项目、处理告警与工单；
-      业主用小程序控制家里的暖通与安防；墙面硬件面板让家人在家中就地操作。三端围绕<b>同一户住宅</b>的设备状态协同工作——
-      在任意一端调节窗帘、处理报警或提交预约，另外两端会同步更新。</p>
-      <p class="lead-tail">在同一浏览器打开三个页面，在业主端选择「演示项目」即可体验，无需填写手机号。试着调节窗帘，观察另外两端的变化。演示数据通过浏览器本地存储同步。</p>
-      <div class="demo-links">
-        <a href="https://khalilzheng.cn/nuanshu-hvac-platform/console.html" target="_blank" rel="noopener noreferrer">服务商中控台 <span aria-hidden="true">↗</span></a>
-        <a href="https://khalilzheng.cn/nuanshu-hvac-platform/app.html" target="_blank" rel="noopener noreferrer">业主端 <span aria-hidden="true">↗</span></a>
-        <a href="https://khalilzheng.cn/nuanshu-hvac-platform/panel.html" target="_blank" rel="noopener noreferrer">硬件面板 <span aria-hidden="true">↗</span></a>
-      </div>
+<main id="main">
+  <section class="case-head nuanshu">
+    <img src="../img/nuanshu.webp" srcset="../img/nuanshu-sm.webp 800w, ../img/nuanshu.webp 1536w" sizes="100vw" alt="" width="1536" height="1024" fetchpriority="high">
+    <div class="case-copy">
+      <a class="back" href="/#works"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M15.5 4 7.5 12l8 8"/></svg> 精选作品</a>
+      <p class="eyebrow">暖通智能化<span>/</span>交互原型</p>
+      <h1 class="headline">暖枢 NUANSHU</h1>
+      <p class="summary">服务商如何在业主授权下，远程处理一次地暖故障？</p>
+      <div class="actions"><a class="primary" href="https://khalilzheng.cn/nuanshu-hvac-platform/showcase.html" target="_blank" rel="noopener noreferrer">三端体验指南<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a> <a class="source" href="https://github.com/khalilyong221/nuanshu-hvac-platform" target="_blank" rel="noopener noreferrer">GitHub 源码<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
     </div>
   </section>
-
-  <section class="sec sec-paper">
-    <div class="container">
-      <h2 class="sec-label">界面 · Screens</h2>
-      <div class="shots">
-<article class="shot">
-  <figure class="shot-fig">
-    <div class="frame"><img src="../img/ns-1-console.webp" width="1200" height="750" loading="lazy" alt="服务商中控台 · 首页一屏式驾驶舱"></div>
-    <figcaption>服务商中控台 · 首页一屏式驾驶舱</figcaption>
-  </figure>
-  <div class="shot-txt">
-    <p class="idx">01 / 05</p>
-    <h2>为经销商规模设计的运营驾驶舱</h2>
-    <p>服务商在地图上选中运营区域，就能查看对应的网点和项目，跟进设备预警与维修工单。业主的家庭绑定、远程授权和上门预约也在中控台处理。</p>
-    <ul class="pts"><li><b>模拟规模</b> · 6 个大区运营中心、60 余个项目、2,169 台设备</li><li><b>联动视图</b> · 地图、网点与项目列表</li></ul>
-  </div>
-</article>
-<article class="shot rev">
-  <figure class="shot-fig">
-    <div class="frame"><img src="../img/ns-4-monitor.webp" width="1200" height="750" loading="lazy" alt="服务商中控台 · 设备台账 + 能耗趋势 + 设备遥测曲线"></div>
-    <figcaption>服务商中控台 · 设备台账 + 能耗趋势 + 设备遥测曲线</figcaption>
-  </figure>
-  <div class="shot-txt">
-    <p class="idx">02 / 05</p>
-    <h2>运行监测：一张表看到底</h2>
-    <p>设备台账、能耗趋势与单台设备的遥测曲线在同一页。要看哪台设备的哪条曲线，不用另开报表、也不用导出再画图。</p>
-    <ul class="pts"><li><b>台账</b> —— 设备清单与状态</li><li><b>趋势</b> —— 能耗曲线 + 遥测曲线</li></ul>
-  </div>
-</article>
-<article class="shot">
-  <figure class="shot-fig">
-    <div class="frame"><img src="../img/ns-2-app.webp" width="460" height="943" loading="lazy" alt="业主端小程序 · 家庭栏 / 室外气象 / 客厅温控 / 月度报告"></div>
-    <figcaption>业主端小程序 · 家庭栏 / 室外气象 / 客厅温控 / 月度报告</figcaption>
-  </figure>
-  <div class="shot-txt">
-    <p class="idx">03 / 05</p>
-    <h2>业主的家庭控制中心</h2>
-    <p>业主用手机号登录后，看到服务商为自己绑定的家庭，可以在多个家庭间切换、修改名称与地址。首页用可折叠分区收纳温控、场景、安防与能耗。</p>
-    <ul class="pts"><li><b>权限在业主手上</b> —— 数据给不给服务商看、能不能远程调节，由业主自己决定</li><li><b>多家庭</b> —— 一键切换，各自独立的设备与场景</li></ul>
-  </div>
-</article>
-<article class="shot rev">
-  <figure class="shot-fig">
-    <div class="frame"><img src="../img/ns-5-report.webp" width="460" height="943" loading="lazy" alt="月度系统健康报告 · 参考 Trane / Daikin 的服务模式"></div>
-    <figcaption>月度系统健康报告 · 参考 Trane / Daikin 的服务模式</figcaption>
-  </figure>
-  <div class="shot-txt">
-    <p class="idx">04 / 05</p>
-    <h2>把「服务」做成可交付的报告</h2>
-    <p>设计时参考了 Trane、Daikin、Resideo、Sensi 等暖通品牌的服务模式，再结合国内经销商上门服务的实际场景重新设计：业主授权远程诊断、服务商按月出一份系统健康报告、服务商品牌在业主端有露出。</p>
-    <ul class="pts"><li><b>授权</b> —— 业主授权后服务商才能远程诊断</li><li><b>月度报告</b> —— 系统健康按月成文，而不是口头汇报</li></ul>
-  </div>
-</article>
-<article class="shot wide">
-  <figure class="shot-fig">
-    <div class="duo">
-      <figure style="margin:0">
-        <div class="frame"><img src="../img/ns-3-panel.webp" width="1200" height="967" loading="lazy" alt="硬件中控面板首页"></div>
-        <figcaption>硬件中控面板首页</figcaption>
-      </figure>
-      <figure style="margin:0">
-        <div class="frame"><img src="../img/ns-6-lock.webp" width="1200" height="967" loading="lazy" alt="闲置时进入锁屏"></div>
-        <figcaption>闲置时进入锁屏</figcaption>
-      </figure>
-    </div>
-    <figcaption>5:4 横屏触控面板 · 与小程序共享同一户住宅的数据</figcaption>
-  </figure>
-  <div class="shot-txt">
-    <p class="idx">05 / 05</p>
-    <h2>墙面终端的物理设备语言</h2>
-    <p>屏幕固定为深色，模拟真实显示屏不随页面主题切换的物理特性。闲置一段时间后进入锁屏，只显示此刻最需要知道的信息——时间、天气与一条生活提醒，墙上不出现任何多余的东西。</p>
-    <ul class="pts"><li><b>固定深色</b> —— 不跟随页面主题，贴合真实屏幕</li><li><b>锁屏</b> —— 闲置即收敛到「此刻最需要知道的一件小事」</li></ul>
-  </div>
-</article>
-      </div>
-    </div>
+  <section class="guide">
+    <div><h2>动手体验</h2><p>在同一浏览器打开三端。在业主端选择「演示项目」，无需输入手机号。调节窗帘，观察中控台和面板的变化。</p></div>
+    <div class="entries"><a class="" href="https://khalilzheng.cn/nuanshu-hvac-platform/console.html" target="_blank" rel="noopener noreferrer">服务商中控台<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a><a class="" href="https://khalilzheng.cn/nuanshu-hvac-platform/app.html" target="_blank" rel="noopener noreferrer">业主端<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a><a class="" href="https://khalilzheng.cn/nuanshu-hvac-platform/panel.html" target="_blank" rel="noopener noreferrer">硬件面板<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
   </section>
-
-  <section class="sec">
-    <div class="container">
-      <h2 class="sec-label">项目信息 · At a Glance</h2>
-      <div class="tbl-wrap">
-        <table>
-          <tbody>
-<tr><th>项目名称</th><td><b>暖枢 NUANSHU</b> · 三端物联网暖通运维平台</td></tr>
-<tr><th>三个端</th><td>服务商中控台（Web）· 业主端小程序 · 硬件中控面板</td></tr>
-<tr><th>模拟规模</th><td>6 个大区运营中心 · 60 余个项目 · 2,169 台设备</td></tr>
-<tr><th>设计系统</th><td>业主端与面板采用深松石绿和黄铜色，字体为 Oswald 与 IBM Plex。中控台使用深海军蓝配色。</td></tr>
-<tr><th>技术</th><td>纯 HTML / CSS / JS · 零第三方框架 · localStorage 跨标签页实时同步 · 深浅双主题 · SVG 地图与数据可视化 · 字体自托管</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="tbl-hint">← 窄屏可左右滑动查看完整表格 →</p>
+  <section class="gallery" aria-label="项目界面">
+    <h2 class="section-title">界面实览 <span lang="en">Interface</span></h2>
+    <div class="rail" aria-label="选择界面" hidden>
+      <button data-show="0" aria-pressed="true">服务商中控台</button>
+      <button data-show="1" aria-pressed="false">设备监测</button>
+      <button data-show="2" aria-pressed="false">把选择权交给业主</button>
+      <button data-show="3" aria-pressed="false">从报告到维修</button>
+      <button data-show="4" aria-pressed="false">墙面控制面板</button>
+      <button data-show="5" aria-pressed="false">闲置时的显示</button>
     </div>
+    <figure class="frame">
+      <a href="../img/ns-1-console.webp" class="enlarge" aria-label="放大查看服务商中控台">
+        <img src="../img/ns-1-console.webp" alt="暖枢 NUANSHU · 服务商中控台" >
+        <span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></span>
+      </a>
+      <figcaption><small>01 / 06</small><h3>服务商中控台</h3><p>从地图上的运营区域进入项目，查看设备状态、预警和待办工单。家庭绑定、上门预约和授权申请也在这里处理。</p></figcaption>
+    </figure>
+    <figure class="frame">
+      <a href="../img/ns-4-monitor.webp" class="enlarge" aria-label="放大查看设备监测">
+        <img src="../img/ns-4-monitor.webp" alt="暖枢 NUANSHU · 设备监测" loading="lazy">
+        <span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></span>
+      </a>
+      <figcaption><small>02 / 06</small><h3>设备监测</h3><p>将能耗趋势、设备台账和遥测曲线放在同一个工作区，方便服务商定位异常设备，核对故障发生前后的读数。</p></figcaption>
+    </figure>
+    <figure class="frame">
+      <a href="../img/ns-2-app.webp" class="enlarge" aria-label="放大查看把选择权交给业主">
+        <img src="../img/ns-2-app.webp" alt="暖枢 NUANSHU · 把选择权交给业主" loading="lazy">
+        <span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></span>
+      </a>
+      <figcaption><small>03 / 06</small><h3>把选择权交给业主</h3><p>每个家庭可以单独选择共享范围。默认仅允许监测，服务商需要调节设备时，业主可授予两小时的临时权限。</p></figcaption>
+    </figure>
+    <figure class="frame">
+      <a href="../img/ns-5-report.webp" class="enlarge" aria-label="放大查看从报告到维修">
+        <img src="../img/ns-5-report.webp" alt="暖枢 NUANSHU · 从报告到维修" loading="lazy">
+        <span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></span>
+      </a>
+      <figcaption><small>04 / 06</small><h3>从报告到维修</h3><p>业主通过月度健康报告查看能耗和异常事项，再选择远程处理或预约上门。服务商处理故障后，报告会更新。</p></figcaption>
+    </figure>
+    <figure class="frame">
+      <a href="../img/ns-3-panel.webp" class="enlarge" aria-label="放大查看墙面控制面板">
+        <img src="../img/ns-3-panel.webp" alt="暖枢 NUANSHU · 墙面控制面板" loading="lazy">
+        <span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></span>
+      </a>
+      <figcaption><small>05 / 06</small><h3>墙面控制面板</h3><p>家庭成员在墙面面板上调节空调、地暖和窗帘。设备状态与业主端同步，屏幕始终保持深色。</p></figcaption>
+    </figure>
+    <figure class="frame">
+      <a href="../img/ns-6-lock.webp" class="enlarge" aria-label="放大查看闲置时的显示">
+        <img src="../img/ns-6-lock.webp" alt="暖枢 NUANSHU · 闲置时的显示" loading="lazy">
+        <span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></span>
+      </a>
+      <figcaption><small>06 / 06</small><h3>闲置时的显示</h3><p>面板闲置后显示时间、天气和生活提醒。出现安防报警时，屏幕自动唤醒。</p></figcaption>
+    </figure>
+    <div class="project-note"><strong>产品设计与前端开发 · AI 辅助</strong><p>原型模拟 6 个大区、60 余个项目和 2,169 台设备。三个页面通过同一浏览器的本地存储同步。</p></div>
   </section>
-
-  <section class="sec sec-paper">
-    <div class="container">
-      <h2 class="sec-label">其他作品 · More Work</h2>
-      <div class="more">
-    <a class="m-card" href="/demo/"><span class="k">demo</span><h3>IoT Operations Center</h3><p>工业 / 楼宇 / 家居三场景统一的运维平台</p><span class="go">进入 →</span></a>
-    <a class="m-card now" href="/nuanshu/"><span class="k">nuanshu</span><h3>暖枢 NUANSHU</h3><p>三端物联网暖通运维平台</p><span class="go">当前页面</span></a>
-    <a class="m-card" href="/pathfinder/"><span class="k">pathfinder</span><h3>PathFinder Lab</h3><p>寻路算法可视化实验室</p><span class="go">进入 →</span></a>
-      </div>
+  <section class="work more">
+    <h2 class="section-title">其他作品 <span lang="en">More work</span></h2>
+    <div class="projects">
+    <article class="project-card">
+      <a href="/demo/" class="project-link" aria-label="查看IoT 智能运维案例">
+        <img src="../img/operations.webp" srcset="../img/operations-sm.webp 800w, ../img/operations.webp 1536w" sizes="(max-width: 680px) 100vw, 33vw" alt="" width="1536" height="1024" decoding="async">
+        <h3>IoT 智能运维</h3>
+      </a>
+      <a class="launch" href="https://khalilzheng.cn/iot-dashboard-demo/demo.html" target="_blank" rel="noopener noreferrer" aria-label="在线体验IoT 智能运维（新窗口）"><span>在线体验</span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    </article>
+    <article class="project-card">
+      <a href="/pathfinder/" class="project-link" aria-label="查看PathFinder Lab案例">
+        <img src="../img/pathfinder.webp" srcset="../img/pathfinder-sm.webp 800w, ../img/pathfinder.webp 1536w" sizes="(max-width: 680px) 100vw, 33vw" alt="" width="1536" height="1024" decoding="async">
+        <h3>PathFinder Lab</h3>
+      </a>
+      <a class="launch" href="https://khalilzheng.cn/pathfinder-lab/" target="_blank" rel="noopener noreferrer" aria-label="在线体验PathFinder Lab（新窗口）"><span>在线体验</span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    </article>
     </div>
   </section>
 </main>
-
-<footer>
-  <div class="container foot">
-    <span>© 2026 khalilzheng · 广州</span>
-    <span class="grow"></span>
-    <a href="/">返回首页</a>
+<dialog aria-label="界面大图">
+  <form method="dialog"><button aria-label="关闭大图" autofocus><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M4 4l16 16M20 4 4 20"/></svg></button></form>
+  <div class="zoom-content"></div>
+  <div class="zoom-tools">
+    <button data-step="-1" aria-label="上一张"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M15.5 4 7.5 12l8 8"/></svg></button>
+    <span aria-live="polite"></span>
+    <button data-step="1" aria-label="下一张"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M8.5 4l8 8-8 8"/></svg></button>
   </div>
-</footer>
-<script>
-(function(){
-  'use strict';
-  var nav = document.getElementById('nav');
-  var deepSections = [document.querySelector('.p-hero')];
-  function onScroll(){
-    var scrolled = window.scrollY > 10;
-    nav.classList.toggle('scrolled', scrolled);
-    // ⚠️ 必须叠加 !scrolled：顶栏一旦有了自己的白底，背后是什么颜色就无关了，
-    //    否则「已滚动 → 白底」+「在深色项目头范围内 → 白字」= 白底白字，导航栏直接消失。
-    var y = window.scrollY + 40;
-    var onDeep = !scrolled && deepSections.some(function(s){
-      return s && y >= s.offsetTop && y <= s.offsetTop + s.offsetHeight;
-    });
-    document.querySelectorAll('.nav .on-deep').forEach(function(el){
-      el.style.color = onDeep ? '' : 'var(--ink)';
-    });
-  }
-  window.addEventListener('scroll', onScroll, {passive:true}); onScroll();
-})();
-</script>
+</dialog>
+<footer><span>© 2026 khalilzheng · 广州</span><a href="#top">回到顶部 <svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M12 21V3m-8 8 8-8 8 8"/></svg></a></footer>
 </body>
 </html>
