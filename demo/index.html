@@ -153,6 +153,7 @@ footer{background:var(--deep);border-top:1px solid rgba(255,255,255,.1);padding:
   .duo{grid-template-columns:1fr}
 }
 </style>
+<link rel="stylesheet" href="../project-links.css">
 </head>
 <body>
 
@@ -173,7 +174,11 @@ footer{background:var(--deep);border-top:1px solid rgba(255,255,255,.1);padding:
     <p class="eyebrow"><span class="pulse"></span>01 / IOT OPERATIONS CENTER</p>
     <h1>IoT 智能运维平台</h1>
     <p class="p-sub">把工业园区、楼宇自控与全屋家居三类场景接进同一张图。</p>
-    <ul class="p-meta"><li><b>角色</b>产品设计与前端实现</li><li><b>规模</b>1,000 台设备 · 13 个网关 · 5 个区域</li><li><b>技术</b>HTML · CSS · JavaScript（零依赖）</li></ul>
+    <ul class="p-meta"><li><b>角色</b>产品设计与前端实现</li><li><b>工业演示</b>5 个区域 · 1,000 台模拟设备</li><li><b>技术</b>HTML · CSS · JavaScript（零依赖）</li></ul>
+    <div class="project-links">
+      <a class="primary" href="https://khalilzheng.cn/iot-dashboard-demo/demo.html" target="_blank" rel="noopener noreferrer">3 分钟导览 <span aria-hidden="true">↗</span></a>
+      <a href="https://github.com/khalilyong221/iot-dashboard-demo" target="_blank" rel="noopener noreferrer">GitHub 源码 <span aria-hidden="true">↗</span></a>
+    </div>
   </div>
 </header>
 
@@ -181,9 +186,11 @@ footer{background:var(--deep);border-top:1px solid rgba(255,255,255,.1);padding:
   <section class="sec">
     <div class="container">
       <h2 class="sec-label">概述 · Overview</h2>
-      <p class="lead">从点位采集到告警、定位、根因分析与工单，一条链路走完。下面几屏都是平台里<b>真实存在的页面</b> ——
-      同一套数据，向下能查到某台设备某个点位的实时值，向上能收成一张全国分布图，中间不需要再导一次表。</p>
-      <p class="lead-tail">另有一侧用户端（小程序）承载全屋场景切换、家庭与授权管理，此处不展开。</p>
+      <p class="lead">当园区设备发出告警，运维人员如何判断是设备故障，还是网关掉线？导览会带你从一条异常记录出发，查看设备读数和网关拓扑，核对可能的原因，再进入工单处理。</p>
+      <p class="lead-tail">原型在浏览器中模拟设备、遥测数据和告警。也可以直接打开驾驶舱，自由切换工业、楼宇和家居场景。</p>
+      <div class="demo-links">
+        <a href="https://khalilzheng.cn/iot-dashboard-demo/" target="_blank" rel="noopener noreferrer">打开运维驾驶舱 <span aria-hidden="true">↗</span></a>
+      </div>
     </div>
   </section>
 
@@ -200,19 +207,19 @@ footer{background:var(--deep);border-top:1px solid rgba(255,255,255,.1);padding:
     <p class="idx">01 / 05</p>
     <h2>智能运维驾驶舱</h2>
     <p>整个平台的入口视图。设备总数、在线率、异常与活跃告警、园区设备态势、实时事件流和今日运营快照全部收在一屏里，右上角一键切换工业、楼宇、家居三类场景。</p>
-    <ul class="pts"><li><b>接入</b> —— 1,000 台设备 · 930 台在线 · 13 个网关 · 5 个区域</li><li><b>网络健康</b> —— 93.0%</li></ul>
+    <ul class="pts"><li><b>工业场景模拟数据</b> · 5 个区域，1,000 台设备</li><li><b>初始在线率</b> · 930 台在线，占 93%</li></ul>
   </div>
 </article>
 <article class="shot rev">
   <figure class="shot-fig">
-    <div class="frame"><img src="../img/iot-2-map.webp" width="1200" height="810" loading="lazy" alt="全国 → 省 → 市 → 单台设备，四级下钻"></div>
-    <figcaption>全国 → 省 → 市 → 单台设备，四级下钻</figcaption>
+    <div class="frame"><img src="../img/iot-2-map.webp" width="1200" height="810" loading="lazy" alt="全国设备分布地图与区域筛选"></div>
+    <figcaption>从区域分布定位到单台设备</figcaption>
   </figure>
   <div class="shot-txt">
     <p class="idx">02 / 05</p>
-    <h2>全国分布四级下钻</h2>
-    <p>地图不只是看分布。点下去能一层层钻到城市级定位，再点开就是那台设备的实时读数卡片——定位问题不用切页面、也不用翻设备列表。</p>
-    <ul class="pts"><li><b>四级</b> —— 全国 / 省 / 市 / 设备卡片</li><li><b>地图上直接读</b> —— 设备卡片带实时值</li></ul>
+    <h2>在地图上定位异常设备</h2>
+    <p>从全国分布图逐级缩小范围，选中设备就能查看读数，无需再到设备列表中查找。</p>
+    <ul class="pts"><li><b>区域定位</b> · 省、市、县逐级查看</li><li><b>设备卡片</b> · 展示当前模拟读数</li></ul>
   </div>
 </article>
 <article class="shot">
@@ -246,8 +253,8 @@ footer{background:var(--deep);border-top:1px solid rgba(255,255,255,.1);padding:
   </figure>
   <div class="shot-txt">
     <p class="idx">05 / 05</p>
-    <h2>AI 根因分析</h2>
-    <p>告警不只告诉你「出事了」，还会给出概率排序的候选根因和处理建议，比如「泵站控制器 0445：最高概率根因是网关侧连接中断（58%），置信度 75%，建议先核对 Gateway-04 的在线与丢包情况」——先核对再动手，而不是直接断电重连。</p>
+    <h2>辅助诊断与根因分析</h2>
+    <p>原型按预设规则为可能的故障原因排序。以图中的泵站控制器为例，系统首先提示检查网关连接，运维人员可以核对网关在线状态和丢包情况，再决定如何处理。</p>
     <ul class="pts"><li><b>输出形式</b> —— 候选根因 + 置信度 + 处置建议</li><li><b>人的位置</b> —— 由人做最后决策，工具只给判断依据</li></ul>
   </div>
 </article>
@@ -261,7 +268,11 @@ footer{background:var(--deep);border-top:1px solid rgba(255,255,255,.1);padding:
       <div class="tbl-wrap">
         <table>
           <tbody>
-<tr><th>项目名称</th><td><b>IoT 智能运维平台</b> · 智能运维驾驶舱</td></tr><tr><th>覆盖场景</th><td>工业互联网 / 园区 · 楼宇自控 / 建筑节能 · 智能家居 / 全屋智能</td></tr><tr><th>设备规模</th><td>1,000 台设备 · 930 台在线 · 13 个网关 · 5 个区域 · 网络健康 93.0%</td></tr><tr><th>接入协议</th><td>LoRaWAN · Modbus TCP · NB-IoT · MQTT</td></tr><tr><th>交付形态</th><td>单文件前端 Demo（本页所有截图取自该 Demo 的真实页面）</td></tr>
+<tr><th>项目名称</th><td><b>IoT 智能运维平台</b> · 智能运维驾驶舱</td></tr>
+<tr><th>覆盖场景</th><td>工业园区 · 楼宇自控 · 智能家居</td></tr>
+<tr><th>工业演示数据</th><td>5 个区域 · 1,000 台设备 · 初始在线 930 台（93%）</td></tr>
+<tr><th>模拟协议</th><td>LoRaWAN · Modbus TCP · NB-IoT · MQTT</td></tr>
+<tr><th>演示形式</th><td>可交互的前端原型，数据由浏览器生成</td></tr>
           </tbody>
         </table>
       </div>

@@ -153,6 +153,7 @@ footer{background:var(--deep);border-top:1px solid rgba(255,255,255,.1);padding:
   .duo{grid-template-columns:1fr}
 }
 </style>
+<link rel="stylesheet" href="../project-links.css">
 </head>
 <body>
 
@@ -174,6 +175,10 @@ footer{background:var(--deep);border-top:1px solid rgba(255,255,255,.1);padding:
     <h1>PathFinder Lab</h1>
     <p class="p-sub">寻路算法可视化实验室 —— 一张网格上实时演示四种算法的搜索过程。</p>
     <ul class="p-meta"><li><b>角色</b>独立开发</li><li><b>技术</b>纯 HTML / CSS / JavaScript（零依赖 · 单文件）</li><li><b>许可</b>MIT</li></ul>
+    <div class="project-links">
+      <a class="primary" href="https://khalilzheng.cn/pathfinder-lab/" target="_blank" rel="noopener noreferrer">在线体验 <span aria-hidden="true">↗</span></a>
+      <a href="https://github.com/khalilyong221/pathfinder-lab" target="_blank" rel="noopener noreferrer">GitHub 源码 <span aria-hidden="true">↗</span></a>
+    </div>
   </div>
 </header>
 
@@ -183,7 +188,7 @@ footer{background:var(--deep);border-top:1px solid rgba(255,255,255,.1);padding:
       <h2 class="sec-label">概述 · Overview</h2>
       <p class="lead">零依赖的纯前端工具，用一张 <b>21 × 45</b> 的网格演示 BFS / DFS / Dijkstra / A* 四种经典算法的搜索过程。
       四种算法各自独立实现，统一返回 <b>{ visitedInOrder, path }</b>，方便直接比较它们的搜索顺序与效率差异。</p>
-      <p class="lead-tail">这一页只放两张图，因为这个工具本身就这么大 —— 它的价值在交互里，不在页面上。</p>
+      <p class="lead-tail">下方三张截图展示 A*、Dijkstra 和 BFS 在同一张迷宫中的搜索过程。打开在线体验，保留迷宫和起终点，切换算法即可比较访问顺序。</p>
     </div>
   </section>
 
@@ -215,7 +220,7 @@ footer{background:var(--deep);border-top:1px solid rgba(255,255,255,.1);padding:
         <figcaption>BFS · 逐层扩散 · 访问 405</figcaption>
       </figure>
     </div>
-    <figcaption>同一张随机迷宫（随机种子固定）· 两者路径长度都是 162</figcaption>
+    <figcaption>同一张示例迷宫 · 两次搜索的路径长度均为 162</figcaption>
   </figure>
   <div class="shot-txt">
     <p class="idx">02 / 03</p>

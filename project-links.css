@@ -1,0 +1,49 @@
+/* 三个案例共用的演示与源码入口 */
+.project-links,
+.demo-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.project-links { margin-top: 28px; }
+.project-links a,
+.demo-links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  gap: 8px;
+  border: 1px solid rgba(255,255,255,.35);
+  border-radius: 999px;
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-decoration: none;
+}
+.project-links .primary {
+  background: var(--accent-br);
+  border-color: transparent;
+  color: var(--deep);
+}
+.project-links a:hover { border-color: var(--accent-br); color: var(--accent-br); }
+.project-links .primary:hover { color: var(--deep); background: #52e987; }
+.project-links a:focus-visible { outline-color: #fff; }
+.demo-links { margin-top: 18px; }
+.demo-links a { background: #e8f7ed; border-color: transparent; color: #086738; }
+.demo-links a:hover { background: var(--accent-br); color: var(--deep); }
+@media (max-width: 640px) {
+  .p-hero { padding: 100px 0 40px; }
+  .p-hero .eyebrow { line-height: 1.5; letter-spacing: .12em; margin-bottom: 16px; }
+  .p-hero .back { margin-bottom: 20px; }
+  .p-sub { margin-bottom: 22px; }
+  .p-meta { gap: 8px; }
+  .p-meta li { max-width: 100%; padding: 7px 12px; border-radius: 16px; line-height: 1.5; }
+  .p-meta li b { flex-shrink: 0; }
+  .project-links, .demo-links { gap: 8px; }
+  .project-links { margin-top: 22px; }
+  .project-links a, .demo-links a { font-size: 13px; padding: 10px 13px; gap: 5px; }
+  .nav-links { gap: 14px; }
+  .nav-links a { display: inline-flex; align-items: center; min-height: 44px; }
+}

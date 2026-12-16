@@ -120,9 +120,15 @@ h1 .lit{color:var(--accent-br)}
 .card .ds{margin:0;font-size:13.5px;color:var(--ink2);flex:1}
 .card .tags{display:flex;flex-wrap:wrap;gap:8px}
 .card .tags span{font:400 11.5px/1 var(--mono);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 10px}
-.card .go{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--accent);margin-top:2px}
-.card .arrow{position:absolute;top:14px;right:16px;font-size:15px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5);transition:transform .2s ease}
-.card:hover .arrow{transform:translate(2px,-2px)}
+.card-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
+  margin-top:9px;padding-top:14px;border-top:1px solid var(--line-s)}
+.card-links a{display:inline-flex;align-items:center;gap:7px;min-height:44px;
+  text-decoration:none;font-size:14px;font-weight:600}
+/* 整张卡片仍可进入案例，独立的体验链接位于其上。 */
+.case-link::after{content:"";position:absolute;inset:0}
+.case-link:hover{color:#08763a}
+.try-link{position:relative;padding:0 16px;border-radius:999px;background:#e8f7ed;color:#086738}
+.try-link:hover,.try-link:focus-visible{background:var(--accent-br);color:var(--deep)}
 
 /* wall —— 全幅自动流动的一排大图（无任何手动操作） */
 .wall{padding:34px 0 42px;background:var(--deep);overflow:hidden}
@@ -199,12 +205,13 @@ h1 .lit{color:var(--accent-br)}
 .c-btn.solid{background:var(--accent-br);border-color:var(--accent-br);color:#08160c}
 .c-btn.solid:hover{color:#08160c}
 .c-btn .k{font-family:var(--mono);font-size:12.5px;font-weight:400}
-.c-btn.todo{border-style:dashed;color:rgba(255,255,255,.45);cursor:default}
-.c-btn.todo:hover{transform:none;color:rgba(255,255,255,.45);border-color:rgba(255,255,255,.2)}
+.c-actions,.c-btn,.c-btn .k{min-width:0;max-width:100%}
+.c-btn .k{overflow-wrap:anywhere}
 
 footer{background:var(--deep);border-top:1px solid rgba(255,255,255,.1);padding:24px 0 30px}
 .foot{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;font-size:12.5px;color:rgba(255,255,255,.42)}
-.foot .grow{flex:1}
+.foot a{margin-left:auto;color:rgba(255,255,255,.78);text-decoration:none;padding:8px 0}
+.foot a:hover{color:var(--accent-br)}
 
 .js .rv{opacity:0;transform:translateY(16px);transition:opacity .55s ease,transform .55s ease}
 .js .rv.in{opacity:1;transform:none}
@@ -216,6 +223,13 @@ footer{background:var(--deep);border-top:1px solid rgba(255,255,255,.1);padding:
   .card,.card .cover img{transition:none}
 }
 @media (max-width:860px){
+  .hero{padding:112px 0 64px}
+  .hero #fx2{opacity:.45}
+  .hero h1 .dim{color:rgba(255,255,255,.7)}
+  .hero-grid{grid-template-columns:minmax(0,1fr);gap:34px}
+  .hero-visual{width:min(100%,560px);justify-self:center}
+  .hero-stats{gap:16px 32px;margin-bottom:28px}
+  .hero-sub{margin-bottom:24px}
   .tl{grid-template-columns:1fr;gap:0}
   .tl-s{padding:0 0 28px 28px}
   .tl-s::before{top:15px;bottom:-2px;left:7px;right:auto;width:1px;height:auto}
@@ -224,12 +238,34 @@ footer{background:var(--deep);border-top:1px solid rgba(255,255,255,.1);padding:
 }
 @media (max-width:620px){
   .sec{padding:58px 0}
-  .hero{padding:116px 0 66px}
+  .hero{padding:102px 0 52px}
+  .hero-grid{gap:30px}
+  .hero .eyebrow{font-size:11px;line-height:1.45;letter-spacing:.1em;margin-bottom:18px}
+  .hero h1{margin-bottom:18px}
+  .hero-sub{margin-bottom:22px;text-wrap:pretty}
+  .hero-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:24px}
+  .stat .n{font-size:22px}
+  .stat .l{font-size:12px;line-height:1.5;text-wrap:balance}
+  .actions{gap:12px}
+  .actions .btn{padding:12px 20px}
+  .hv-tag{left:12px;bottom:-12px;font-size:11px;letter-spacing:.04em}
   .contact{padding:32px 24px}
+  .c-actions{width:100%}
+  .c-btn{width:100%;justify-content:center;padding:12px 10px}
   .nav-links{gap:20px}
   .brand{font-size:17px}
-  .nav-links a{font-size:15px}
+  .nav-links a{font-size:15px;display:inline-flex;align-items:center;min-height:44px}
   .cards{grid-template-columns:1fr}
+}
+@media (max-width:375px){
+  .container{width:calc(100% - 36px)}
+  .nav-links{gap:14px}
+  .hero .eyebrow{font-size:10px}
+  .actions .btn{padding-inline:16px}
+  .contact,.card .body{padding-inline:16px}
+  .wall-head{letter-spacing:.1em}
+  .wall-head .marq-btn{margin-left:10px}
+  .foot{font-size:12px;column-gap:12px}
 }
 
 /* ===== 首屏背景：远景虚焦层 + 近景活粒子（双层景深）=====
@@ -293,11 +329,11 @@ footer{background:var(--deep);border-top:1px solid rgba(255,255,255,.1);padding:
       <div>
         <p class="eyebrow"><span class="pulse"></span>IoT · HVAC Intelligence · Guangzhou</p>
         <h1>让<span class="dim">哑设备</span><br><span class="lit">开口说话</span></h1>
-        <p class="hero-sub"><b>IoT 项目经理 · 暖通智能化系统集成</b> —— 把冷机、水泵、末端接进系统，让运行数据真正被人用起来。</p>
+        <p class="hero-sub"><b>IoT 项目经理 · 暖通智能化系统集成</b><br>把冷机、水泵和末端设备接入系统，让运维人员能从数据中发现设备异常。</p>
         <div class="hero-stats">
-          <div class="stat"><span class="n">6 年</span><span class="l">暖通智能化 · 物联网集成</span></div>
+          <div class="stat"><span class="n">6 年</span><span class="l">暖通与物联网</span></div>
           <div class="stat"><span class="n">3 个</span><span class="l">独立项目作品</span></div>
-          <div class="stat"><span class="n">全链路</span><span class="l">现场设备 · 上位系统 · 数据</span></div>
+          <div class="stat"><span class="n">全链路</span><span class="l">从设备到平台</span></div>
         </div>
         <div class="actions">
           <a class="btn btn-p" href="#works">看看作品 ↓</a>
@@ -318,38 +354,44 @@ footer{background:var(--deep);border-top:1px solid rgba(255,255,255,.1);padding:
   <div class="container">
     <h2 class="sec-label rv"><span class="idx">01</span>作品 · Selected Work</h2>
     <div class="cards">
-      <a class="card rv" href="/demo/">
-        <span class="arrow">↗</span>
+      <article class="card rv">
         <div class="cover"><img src="img/iot-1-dashboard.webp" width="1200" height="810" loading="lazy" alt="IoT 智能运维驾驶舱"></div>
         <div class="body">
           <div class="ttl"><span class="t">IoT Operations Center</span><span class="d">AI 运维平台</span></div>
-          <p class="ds">把工业园区、楼宇自控与全屋家居三类场景接进同一张图：1,000 台设备、13 个网关、4 种协议，从点位采集到告警、定位、根因分析与工单，一条链路走完。</p>
-          <div class="tags"><span>三场景统一接入</span><span>四级下钻</span><span>AI 根因分析</span></div>
-          <span class="go">查看完整案例 →</span>
+          <p class="ds">从一条设备告警出发，定位故障、分析可能原因，再派发工单。平台原型覆盖工业园区、楼宇自控与智能家居，工业场景模拟了 1,000 台设备。</p>
+          <div class="tags"><span>多场景运维</span><span>地图定位</span><span>辅助诊断</span></div>
+          <div class="card-links">
+            <a class="case-link" href="/demo/" aria-label="查看案例，IoT 智能运维平台">查看案例 <span aria-hidden="true">→</span></a>
+            <a class="try-link" href="https://khalilzheng.cn/iot-dashboard-demo/demo.html" target="_blank" rel="noopener noreferrer" aria-label="在线体验，IoT 运维导览（新窗口）">在线体验 <span aria-hidden="true">↗</span></a>
+          </div>
         </div>
-      </a>
+      </article>
 
-      <a class="card rv" href="/nuanshu/">
-        <span class="arrow">↗</span>
+      <article class="card rv">
         <div class="cover"><img src="img/ns-1-console.webp" width="1200" height="750" loading="lazy" alt="暖枢服务商中控台"></div>
         <div class="body">
           <div class="ttl"><span class="t">暖枢 NUANSHU</span><span class="d">暖通智能化平台</span></div>
-          <p class="ds">面向暖通（HVAC）行业的物联网运维产品：服务商中控台、业主端小程序、硬件中控面板三端围绕同一户住宅的设备状态协同工作，任意一端操作，另外两端同步更新。</p>
+          <p class="ds">模拟一个家庭的暖通售后流程。业主授权后，服务商可以远程诊断设备。打开中控台、业主端和墙面面板，就能看到三端的状态同步变化。</p>
           <div class="tags"><span>三端协同</span><span>暖通温控</span><span>月度健康报告</span></div>
-          <span class="go">查看完整案例 →</span>
+          <div class="card-links">
+            <a class="case-link" href="/nuanshu/" aria-label="查看案例，暖枢 NUANSHU">查看案例 <span aria-hidden="true">→</span></a>
+            <a class="try-link" href="https://khalilzheng.cn/nuanshu-hvac-platform/showcase.html" target="_blank" rel="noopener noreferrer" aria-label="在线体验，暖枢三端导览（新窗口）">在线体验 <span aria-hidden="true">↗</span></a>
+          </div>
         </div>
-      </a>
+      </article>
 
-      <a class="card rv" href="/pathfinder/">
-        <span class="arrow">↗</span>
+      <article class="card rv">
         <div class="cover"><img src="img/pf-1-astar.webp" width="1200" height="780" loading="lazy" alt="PathFinder Lab：A* 在随机迷宫中求解"></div>
         <div class="body">
           <div class="ttl"><span class="t">PathFinder Lab</span><span class="d">寻路算法可视化</span></div>
           <p class="ds">零依赖的纯前端寻路算法可视化工具：BFS、DFS、Dijkstra 与 A* 在同一张 945 节点的网格上逐帧呈现搜索过程，随机迷宫内置、速度可调。</p>
           <div class="tags"><span>算法可视化</span><span>逐帧回放</span><span>零依赖单文件</span></div>
-          <span class="go">查看完整案例 →</span>
+          <div class="card-links">
+            <a class="case-link" href="/pathfinder/" aria-label="查看案例，PathFinder Lab">查看案例 <span aria-hidden="true">→</span></a>
+            <a class="try-link" href="https://khalilzheng.cn/pathfinder-lab/" target="_blank" rel="noopener noreferrer" aria-label="在线体验，PathFinder Lab（新窗口）">在线体验 <span aria-hidden="true">↗</span></a>
+          </div>
         </div>
-      </a>
+      </article>
     </div>
   </div>
 </section>
@@ -366,7 +408,7 @@ footer{background:var(--deep);border-top:1px solid rgba(255,255,255,.1);padding:
       <img fetchpriority="high" decoding="async" src="img/iot-1-dashboard.webp" alt="IoT 智能运维驾驶舱">
       <img decoding="async" src="img/ns-1-console.webp" alt="暖枢服务商中控台：全国项目运营大屏">
       <img decoding="async" src="img/pf-1-astar.webp" alt="PathFinder Lab：A* 求解随机迷宫">
-      <img decoding="async" src="img/iot-2-map.webp" alt="全国设备分布图，四级下钻">
+      <img decoding="async" src="img/iot-2-map.webp" alt="全国设备分布图，按区域逐级定位">
       <img decoding="async" src="img/ns-3-panel.webp" alt="硬件中控面板首页">
       <img decoding="async" src="img/iot-4-ai.webp" alt="AI 根因分析：置信度排序与处置建议">
       <img decoding="async" src="img/ns-4-monitor.webp" alt="暖枢中控台运行监测：设备台账与遥测曲线">
@@ -437,7 +479,7 @@ footer{background:var(--deep);border-top:1px solid rgba(255,255,255,.1);padding:
       </div>
       <div class="c-actions">
         <a class="c-btn solid" href="mailto:khalilyong221@gmail.com">✉ <span class="k">khalilyong221@gmail.com</span></a>
-        <span class="c-btn todo">WeChat <span class="k">待填</span></span>
+        <a class="c-btn" href="https://github.com/khalilyong221" target="_blank" rel="noopener noreferrer">GitHub 主页 <span aria-hidden="true">↗</span></a>
       </div>
     </div>
   </div>
@@ -448,8 +490,7 @@ footer{background:var(--deep);border-top:1px solid rgba(255,255,255,.1);padding:
 <footer>
   <div class="container foot">
     <span>© 2026 khalilzheng · 广州</span>
-    <span class="grow"></span>
-    <span>版本 B · 作品集（浅色）</span>
+    <a href="#top">回到顶部 ↑</a>
   </div>
 </footer>
 

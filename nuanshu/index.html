@@ -153,6 +153,7 @@ footer{background:var(--deep);border-top:1px solid rgba(255,255,255,.1);padding:
   .duo{grid-template-columns:1fr}
 }
 </style>
+<link rel="stylesheet" href="../project-links.css">
 </head>
 <body>
 
@@ -173,7 +174,11 @@ footer{background:var(--deep);border-top:1px solid rgba(255,255,255,.1);padding:
     <p class="eyebrow"><span class="pulse"></span>02 / NUANSHU HVAC IOT</p>
     <h1>暖枢 NUANSHU</h1>
     <p class="p-sub">三端物联网暖通运维平台 —— 服务商中控台 · 业主端小程序 · 硬件中控面板。</p>
-    <ul class="p-meta"><li><b>角色</b>产品设计 & 前端开发（借助 AI 工具独立完成）</li><li><b>形式</b>3 个可交互 Demo · 同一浏览器内实时联动</li><li><b>技术</b>HTML · CSS · JavaScript（零依赖）</li></ul>
+    <ul class="p-meta"><li><b>角色</b>产品设计与前端开发（AI 辅助）</li><li><b>形式</b>三端交互原型 · 同一浏览器内联动</li><li><b>技术</b>HTML · CSS · JavaScript（零依赖）</li></ul>
+    <div class="project-links">
+      <a class="primary" href="https://khalilzheng.cn/nuanshu-hvac-platform/showcase.html" target="_blank" rel="noopener noreferrer">三端体验指南 <span aria-hidden="true">↗</span></a>
+      <a href="https://github.com/khalilyong221/nuanshu-hvac-platform" target="_blank" rel="noopener noreferrer">GitHub 源码 <span aria-hidden="true">↗</span></a>
+    </div>
   </div>
 </header>
 
@@ -184,7 +189,12 @@ footer{background:var(--deep);border-top:1px solid rgba(255,255,255,.1);padding:
       <p class="lead">面向暖通（HVAC）行业的物联网运维产品：服务商用中控台管理全国项目、处理告警与工单；
       业主用小程序控制家里的暖通与安防；墙面硬件面板让家人在家中就地操作。三端围绕<b>同一户住宅</b>的设备状态协同工作——
       在任意一端调节窗帘、处理报警或提交预约，另外两端会同步更新。</p>
-      <p class="lead-tail">演示中用浏览器本地存储（localStorage）模拟云端同步，数据不会上传。</p>
+      <p class="lead-tail">在同一浏览器打开三个页面，在业主端选择「演示项目」即可体验，无需填写手机号。试着调节窗帘，观察另外两端的变化。演示数据通过浏览器本地存储同步。</p>
+      <div class="demo-links">
+        <a href="https://khalilzheng.cn/nuanshu-hvac-platform/console.html" target="_blank" rel="noopener noreferrer">服务商中控台 <span aria-hidden="true">↗</span></a>
+        <a href="https://khalilzheng.cn/nuanshu-hvac-platform/app.html" target="_blank" rel="noopener noreferrer">业主端 <span aria-hidden="true">↗</span></a>
+        <a href="https://khalilzheng.cn/nuanshu-hvac-platform/panel.html" target="_blank" rel="noopener noreferrer">硬件面板 <span aria-hidden="true">↗</span></a>
+      </div>
     </div>
   </section>
 
@@ -200,8 +210,8 @@ footer{background:var(--deep);border-top:1px solid rgba(255,255,255,.1);padding:
   <div class="shot-txt">
     <p class="idx">01 / 05</p>
     <h2>为经销商规模设计的运营驾驶舱</h2>
-    <p>面向大型经销商而不是单一门店：6 大区运营中心、60 余个项目、2,169 台设备。首页是一屏式驾驶舱，地图、网点与项目列表相互联动；监测、预警、工单形成闭环，业主家庭的绑定、授权与预约也在这里统一处理。</p>
-    <ul class="pts"><li><b>规模</b> —— 6 大区运营中心 · 60 余个项目 · 2,169 台设备</li><li><b>一屏内</b> —— 地图 / 网点 / 项目列表联动</li></ul>
+    <p>服务商在地图上选中运营区域，就能查看对应的网点和项目，跟进设备预警与维修工单。业主的家庭绑定、远程授权和上门预约也在中控台处理。</p>
+    <ul class="pts"><li><b>模拟规模</b> · 6 个大区运营中心、60 余个项目、2,169 台设备</li><li><b>联动视图</b> · 地图、网点与项目列表</li></ul>
   </div>
 </article>
 <article class="shot rev">
@@ -271,7 +281,11 @@ footer{background:var(--deep);border-top:1px solid rgba(255,255,255,.1);padding:
       <div class="tbl-wrap">
         <table>
           <tbody>
-<tr><th>项目名称</th><td><b>暖枢 NUANSHU</b> · 三端物联网暖通运维平台</td></tr><tr><th>三个端</th><td>服务商中控台（Web）· 业主端小程序 · 硬件中控面板</td></tr><tr><th>规模</th><td>6 大区运营中心 · 60 余个项目 · 2,169 台设备</td></tr><tr><th>设计系统</th><td>业主端/面板：深松石绿 + 黄铜，Oswald + IBM Plex；中控台单独采用深海军蓝数据大屏配色</td></tr><tr><th>技术</th><td>纯 HTML / CSS / JS · 零第三方框架 · localStorage 跨标签页实时同步 · 深浅双主题 · SVG 地图与数据可视化 · 字体自托管</td></tr>
+<tr><th>项目名称</th><td><b>暖枢 NUANSHU</b> · 三端物联网暖通运维平台</td></tr>
+<tr><th>三个端</th><td>服务商中控台（Web）· 业主端小程序 · 硬件中控面板</td></tr>
+<tr><th>模拟规模</th><td>6 个大区运营中心 · 60 余个项目 · 2,169 台设备</td></tr>
+<tr><th>设计系统</th><td>业主端与面板采用深松石绿和黄铜色，字体为 Oswald 与 IBM Plex。中控台使用深海军蓝配色。</td></tr>
+<tr><th>技术</th><td>纯 HTML / CSS / JS · 零第三方框架 · localStorage 跨标签页实时同步 · 深浅双主题 · SVG 地图与数据可视化 · 字体自托管</td></tr>
           </tbody>
         </table>
       </div>
