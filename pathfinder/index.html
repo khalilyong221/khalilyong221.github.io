@@ -22,8 +22,12 @@
 <a href="#main" class="skip">跳到正文</a>
 <header class="mast">
   <a class="wordmark" href="/" aria-label="khalilzheng 首页"><img src="../favicon.svg" width="42" height="34" alt="">khalilzheng</a>
-  <nav aria-label="主导航">
-    <a href="/#works">作品</a>
+  <button class="menu-toggle" type="button" aria-label="导航菜单" aria-controls="primary-nav" aria-expanded="false" hidden>菜单 <span></span></button>
+  <nav id="primary-nav" aria-label="主导航">
+    <a href="/#works">精选作品</a>
+    <a href="/#scenarios">应用场景</a>
+    <a href="/#delivery">项目交付</a>
+    <a href="/#notes">项目手记</a>
     <a href="/#about">经历</a>
     <a href="/#contact">联系 <svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
   </nav>
@@ -41,30 +45,30 @@
   </section>
   <section class="guide">
     <div><h2>探索迷宫</h2><p>拖动起点和终点，画出墙体或生成随机迷宫。保持网格不变，依次运行 BFS、DFS、Dijkstra 和 A*，对比访问顺序与路径长度。</p></div>
-    <div class="entries"></div>
+    <div class="entries"><a href="#decision">阅读手记 <svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></a></div>
   </section>
-  <section class="gallery" aria-label="项目界面">
+  <section id="screens" class="gallery" aria-label="项目界面">
     <h2 class="section-title">界面实览 <span lang="en">Interface</span></h2>
     <div class="rail" aria-label="选择界面" hidden>
       <button data-show="0" aria-pressed="true">A* 启发式搜索</button>
       <button data-show="1" aria-pressed="false">Dijkstra 按代价扩散</button>
       <button data-show="2" aria-pressed="false">BFS 逐层搜索</button>
     </div>
-    <figure class="frame">
+    <figure class="frame" id="astar">
       <a href="../img/pf-1-astar.webp" class="enlarge" aria-label="放大查看A* 启发式搜索">
         <img src="../img/pf-1-astar.webp" alt="PathFinder Lab · A* 启发式搜索" >
         <span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></span>
       </a>
       <figcaption><small>01 / 03</small><h3>A* 启发式搜索</h3><p>蓝色表示已经访问的节点，金色表示最终路径。A* 使用曼哈顿距离估算剩余路程，在这张迷宫中访问了 397 个节点。</p></figcaption>
     </figure>
-    <figure class="frame">
+    <figure class="frame" id="dijkstra">
       <a href="../img/pf-2-dijkstra.webp" class="enlarge" aria-label="放大查看Dijkstra 按代价扩散">
         <img src="../img/pf-2-dijkstra.webp" alt="PathFinder Lab · Dijkstra 按代价扩散" loading="lazy">
         <span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></span>
       </a>
       <figcaption><small>02 / 03</small><h3>Dijkstra 按代价扩散</h3><p>算法优先处理累计代价最小的节点。这个示例中它访问了 405 个节点，找到的路径长度为 162。</p></figcaption>
     </figure>
-    <figure class="frame">
+    <figure class="frame" id="bfs">
       <a href="../img/pf-3-bfs.webp" class="enlarge" aria-label="放大查看BFS 逐层搜索">
         <img src="../img/pf-3-bfs.webp" alt="PathFinder Lab · BFS 逐层搜索" loading="lazy">
         <span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></span>
@@ -73,6 +77,27 @@
     </figure>
     <div class="project-note"><strong>独立开发 · MIT</strong><p>原生 JavaScript 实现，网格为 21 × 45。三张截图取自同一个示例，重新生成迷宫后统计会变化。</p></div>
   </section>
+  <article class="decision" id="decision">
+    <div class="decision-copy">
+      <p class="overline">项目手记　/　算法对比</p>
+      <h2><span>同一座迷宫，</span><span>A* 为何少查 8 个节点？</span></h2>
+      <p class="prose">Dijkstra 按已走的路程向外搜索。A* 还会用曼哈顿距离估算离终点有多远，优先搜索总路程估计值较小的位置。在这次演示里，它比 Dijkstra 少访问了 8 个节点。</p>
+      <div class="decision-links">
+        <a class="text-link" href="https://khalilzheng.cn/pathfinder-lab/" target="_blank" rel="noopener noreferrer">重新生成迷宫 <svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+        <a class="text-link" href="#screens">查看项目界面 <svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></a>
+      </div>
+    </div>
+    <div class="evidence">
+      <h3>访问节点数 <small>同一迷宫 · 路径长度 162</small></h3>
+      <dl class="comparison">
+        <div><dt>A*</dt><dd><span aria-hidden="true" style="--ratio:88.22%"></span>397</dd></div>
+        <div><dt>Dijkstra</dt><dd><span aria-hidden="true" style="--ratio:90.00%"></span>405</dd></div>
+        <div><dt>BFS</dt><dd><span aria-hidden="true" style="--ratio:90.00%"></span>405</dd></div>
+        <div><dt>DFS</dt><dd><span aria-hidden="true" style="--ratio:94.89%"></span>427</dd></div>
+      </dl>
+      <p class="aside">这组数据来自同一张 21 × 45 的网格。重新生成迷宫后，访问量和路径长度都可能改变。</p>
+    </div>
+  </article>
   <section class="work more">
     <h2 class="section-title">其他作品 <span lang="en">More work</span></h2>
     <div class="projects">
