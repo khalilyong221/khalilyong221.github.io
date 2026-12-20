@@ -464,3 +464,27 @@ html:has(#primary-nav) { scroll-padding-top:var(--nav) }
   .evidence small { font-size:13px }
   .comparison div { gap:.5em }
 }
+
+/* Use the same room and control surfaces as the live NUANSHU demo. */
+.case-head.nuanshu>img { width:100%;object-position:68% 55% }
+.ns-devices { position:absolute;z-index:1;right:6%;width:min(38%,820px);top:55%;transform:translateY(-50%) }
+.ns-devices img { height:auto;width:100%;border-radius:4% / 6%;box-shadow:0 20px 48px #0007 }
+.ns-devices img+img { position:absolute;width:27%;right:-4%;bottom:-6%;border-radius:13% / 6%;border:4px solid #121212 }
+.nuanshu .case-copy { max-width:49% }
+.nuanshu+.guide .entries { flex-shrink:0 }
+.nuanshu+.guide p { max-width:38em }
+.product.dual img:first-child { width:91%;border-radius:4% / 6% }
+.product.dual .handset { left:0 }
+@media (max-width:1100px) {
+  .nuanshu+.guide { flex-direction:column;align-items:flex-start;gap:12px }
+  .nuanshu .case-copy { max-width:53% }
+  .ns-devices img+img { border-width:2px }
+}
+@media (max-width:680px) {
+  .case-head.nuanshu { padding-top:calc(var(--nav) + min(52vw,280px) + 25px);min-height:0 }
+  .nuanshu .case-copy { max-width:100% }
+  .ns-devices { top:calc(var(--nav) + 15px);right:50%;width:min(70%,380px);transform:translateX(49%) }
+  .ns-devices img+img { right:-9% }
+  .nuanshu+.guide .entries { gap:3px 13px }
+  #scene-2 .stats dt { font-size:12px }
+}

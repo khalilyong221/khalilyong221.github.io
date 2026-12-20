@@ -78,6 +78,15 @@ if (gallery) {
   select(0);
   followScreen();
   window.addEventListener('hashchange', followScreen);
+  // Browsers skip hashchange when the same deep link is used again.
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      if (link.hash !== location.hash || !frames.some(frame => '#' + frame.id === link.hash)) return;
+      event.preventDefault();
+      followScreen();
+    });
+  });
   if (modal.showModal) {
     frames.forEach((frame, i) => {
       frame.querySelector('a').addEventListener('click', e => {
