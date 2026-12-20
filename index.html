@@ -31,9 +31,10 @@
 <body id="top">
 <a href="#main" class="skip">跳到正文</a>
 <header class="mast">
-  <a class="wordmark" href="#top" aria-label="khalilzheng 首页"><img src="favicon.svg" width="42" height="34" alt="">khalilzheng</a>
+  <a class="wordmark" href="#hero" aria-label="khalilzheng 首页"><img src="favicon.svg" width="42" height="34" alt="">khalilzheng</a>
   <button class="menu-toggle" type="button" aria-label="导航菜单" aria-controls="primary-nav" aria-expanded="false" hidden>菜单 <span></span></button>
   <nav id="primary-nav" aria-label="主导航">
+    <a href="#hero">首页</a>
     <a href="#works">精选作品</a>
     <a href="#scenarios">应用场景</a>
     <a href="#delivery">项目交付</a>
@@ -43,9 +44,9 @@
   </nav>
 </header>
 <main id="main">
-  <section class="hero" aria-label="作品导览" aria-roledescription="轮播">
+  <section id="hero" class="hero" aria-label="首页主视觉" aria-roledescription="轮播">
     <div class="slide current">
-      <picture><source media="(max-width:680px)" srcset="img/mobile.webp"><img src="img/building.webp" srcset="img/building-sm.webp 1200w, img/building.webp 1956w" sizes="100vw" alt="" width="1956" height="804" fetchpriority="high"></picture>
+      <picture><source media="(max-aspect-ratio:1/1)" srcset="img/mobile.webp"><img src="img/building.webp" srcset="img/building-sm.webp 1200w, img/building.webp 1956w" sizes="100vw" alt="" width="1956" height="804" fetchpriority="high"></picture>
       <div class="intro">
         <p class="eyebrow">IoT 项目经理 <span>/</span> 暖通智能化</p>
         <h1 class="headline">让哑设备<br>开口说话</h1>
@@ -68,6 +69,10 @@
         <a class="primary" href="/pathfinder/">查看寻路案例 <svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M5 5l14 14M5 19h14V5"/></svg></a>
       </div>
     </div>
+    <a href="#works" class="scroll-cue">
+      <svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2v19m-7-7 7 7 7-7"/></svg>
+      向下浏览
+    </a>
     <div class="controls" hidden>
       <div class="counter" aria-live="polite" aria-atomic="true"><span data-current>01</span><span class="rule"></span>03</div>
       <button data-prev aria-label="上一张"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M15.5 4 7.5 12l8 8"/></svg></button>

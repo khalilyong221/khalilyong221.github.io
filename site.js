@@ -116,7 +116,7 @@ const menu = document.querySelector('.menu-toggle');
 if (menu) {
   const mast = menu.closest('header');
   const small = matchMedia('(max-width:760px)');
-  const links = [...mast.querySelectorAll('a[href^="#"]')].filter(link => link.hash !== '#top');
+  const links = [...mast.querySelectorAll('nav a[href^="#"]')];
   const sections = links.map(link => document.querySelector(link.hash));
   function updateNav() {
     mast.classList.toggle('pinned', window.scrollY > 15);
@@ -125,6 +125,11 @@ if (menu) {
     const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
     let current = sections.length - 1;
     while (!atEnd && current >= 0 && sections[current].getBoundingClientRect().top > marker) current--;
+    // The last sections can share a viewport. Keep a clicked destination highlighted.
+    if (atEnd) {
+      const target = links.findIndex(link => link.hash === location.hash);
+      if (target >= 0 && sections[target].getBoundingClientRect().top >= mast.offsetHeight - 1) current = target;
+    }
     links.forEach((link, i) => {
       if (link.hasAttribute('aria-current') === (i === current)) return;
       if (i === current) link.setAttribute('aria-current', 'location');
@@ -134,6 +139,7 @@ if (menu) {
   updateNav();
   window.addEventListener('scroll', updateNav, {passive:true});
   window.addEventListener('resize', updateNav);
+  window.addEventListener('hashchange', updateNav);
   const closeMenu = () => menu.setAttribute('aria-expanded', 'false');
   menu.hidden = false;
   menu.addEventListener('click', () => {
