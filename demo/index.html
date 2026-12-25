@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>IoT 智能运维 · khalilzheng</title>
-  <meta name="description" content="从一条异常告警出发，找出可能的故障原因，再把任务交给现场人员。">
+  <meta name="description" content="从一条离线告警出发，查网关、核对设备记录，再跟进工单直到复核。">
   <meta name="theme-color" content="#101113">
   <link rel="canonical" href="https://khalilzheng.cn/demo/">
   <meta property="og:title" content="IoT 智能运维 · khalilzheng">
@@ -63,7 +63,7 @@
         <img src="../img/iot-1-dashboard.webp" alt="IoT 智能运维 · 运维驾驶舱" >
         <span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></span>
       </a>
-      <figcaption><small>01 / 06</small><h3>运维驾驶舱</h3><p>在同一屏查看设备总数、在线率、异常与活跃告警。切换场景后，拓扑和事件列表会一起更新。</p></figcaption>
+      <figcaption><small>01 / 06</small><h3>运维驾驶舱</h3><p>工业园区的 1,000 台设备里，930 台正常，45 台在线预警，25 台离线。在线率为 97.5%，健康设备占 93%。</p></figcaption>
     </figure>
     <figure class="frame" id="map">
       <a href="../img/iot-2-map.webp" class="enlarge" aria-label="放大查看区域定位">
@@ -77,7 +77,7 @@
         <img src="../img/iot-5-topology.webp" alt="IoT 智能运维 · 从网关找到设备" loading="lazy">
         <span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></span>
       </a>
-      <figcaption><small>03 / 06</small><h3>从网关找到设备</h3><p>按通信链路展示网关和下挂设备。遇到多台设备同时离线时，可以先检查它们是否共用一个网关。</p></figcaption>
+      <figcaption><small>03 / 06</small><h3>从网关找到设备</h3><p>泵站控制器 0445 所在的 E04 网关接入 200 台设备，其中 7 台离线。对照离线时间，再判断是否该先排查网络。</p></figcaption>
     </figure>
     <figure class="frame" id="device">
       <a href="../img/iot-3-device.webp" class="enlarge" aria-label="放大查看单台设备档案">
@@ -91,7 +91,7 @@
         <img src="../img/iot-4-ai.webp" alt="IoT 智能运维 · 辅助诊断" loading="lazy">
         <span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></span>
       </a>
-      <figcaption><small>05 / 06</small><h3>辅助诊断</h3><p>原型按预设规则对候选原因排序，并给出检查建议。运维人员核实网关的连接和丢包情况后，再决定如何处理。</p></figcaption>
+      <figcaption><small>05 / 06</small><h3>辅助诊断</h3><p>根据最近一次上报、同网关离线数量和历史案例，列出排查顺序。分数表示检查优先级，原因仍需现场核实。</p></figcaption>
     </figure>
     <figure class="frame" id="house">
       <a href="../img/iot-6-scenes.webp" class="enlarge" aria-label="放大查看家庭场景">
@@ -100,13 +100,13 @@
       </a>
       <figcaption><small>06 / 06</small><h3>家庭场景</h3><p>在家庭视图中按房间浏览设备、切换生活场景，集中查看需要处理的设备异常。</p></figcaption>
     </figure>
-    <div class="project-note"><strong>产品设计与前端实现</strong><p>浏览器模拟设备、遥测和告警。工业场景包含 5 个区域、1,000 台设备，初始在线 930 台。</p></div>
+    <div class="project-note"><strong>产品设计与前端实现</strong><p>浏览器模拟设备、遥测和告警。工业场景包含 5 个区域、1,000 台设备，初始在线 975 台，包含 45 台预警设备。</p></div>
   </section>
   <article class="decision" id="decision">
     <div class="decision-copy">
       <p class="overline">项目手记　/　工单流程</p>
-      <h2><span>点了“创建工单”，</span><span>就派单了吗？</span></h2>
-      <p class="prose">这个按钮会把设备信息带到维护中心。值班员核对设备和异常记录后，还要确认新建工单。把这两步分开，能给值班员留一次核对的机会。</p>
+      <h2><span>工单提交后，</span><span>告警就解除了吗？</span></h2>
+      <p class="prose">确认事件只表示有人接手。维修人员提交复核后，告警仍然保留。只有复核通过，系统才会模拟设备恢复，解除对应告警，并留下处理记录。</p>
       <div class="decision-links">
         <a class="text-link" href="https://khalilzheng.cn/iot-dashboard-demo/demo.html" target="_blank" rel="noopener noreferrer">进入导览 <svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
         <a class="text-link" href="#screens">查看项目界面 <svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></a>
@@ -114,9 +114,9 @@
     </div>
     <div class="evidence">
       <ol class="walkthrough">
-        <li><h3>先确认告警对象</h3><p>在导览第 04 步进入告警，打开一条异常，记下设备名称。每次演示选中的设备可能不同。</p></li>
-        <li><h3>把设备带到维护中心</h3><p>在详情里点「创建工单」。页面会跳转，此时可以核对设备，工单还没有写入列表。</p></li>
-        <li><h3>检查工单状态</h3><p>点「+ 新建工单」，在列表中查找对应设备的「待处理」记录。后续跟进以这条记录为准。</p></li>
+        <li><h3>核对设备编号</h3><p>从导览进入告警中心，记下设备编号。点击「确认事件」，刷新后仍能看到确认状态。</p></li>
+        <li><h3>找到对应的工单</h3><p>点「创建工单」进入维护中心。首次演示的 0445 已有一张处理中的工单。重复建单会定位到原记录。</p></li>
+        <li><h3>试一次退回</h3><p>点「提交复核」，再点「退回」，工单会回到处理中。再次提交并点「确认恢复」，回到设备档案查看已完成记录。</p></li>
       </ol>
       <p class="aside">演示工单只保存在浏览器中，不会派发给真实工作人员。</p>
     </div>
