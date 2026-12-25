@@ -53,7 +53,7 @@ a:focus-visible,button:focus-visible { outline:3px solid #ff9b39;outline-offset:
 .slide { position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .48s ease,visibility 0s .48s }
 .slide.current { opacity:1;visibility:visible;transition-delay:0s;z-index:1 }
 .slide img,.case-head>img,.project-link img { position:absolute;inset:0;width:100%;height:100%;object-fit:cover }
-.slide:first-child img { object-position:51% 35% }
+.slide:first-child img { object-position:51% 18% }
 .slide::after,.case-head::after,.project-link::after { content:"";position:absolute;inset:0;pointer-events:none }
 .slide::after,.case-head::after {
   background:linear-gradient(90deg,#07090bf5 0%,#080a0cbf 28%,#080a0c12 71%),
@@ -174,7 +174,6 @@ dialog form button { background:#101112cc;border-radius:50% }
 .zoom-tools { height:64px;display:flex;align-items:center;gap:24px;justify-content:center;font-size:15px }
 
 @media (min-width:681px) and (max-width:1100px) {
-  .slide:first-child img { object-position:40% 25% }
   .slide:first-child::after { background:linear-gradient(90deg,#06090dc9,transparent 72%),linear-gradient(#04060855,transparent 30%,transparent 70%,#05050688) }
   .intro { top:52% }
   .headline { font-size:clamp(42px,5.1vw,54px) }
@@ -540,6 +539,10 @@ html:has(#primary-nav) { scroll-padding-top:var(--nav) }
   .hero .rule { width:2.1em }
   .hero .eyebrow { font-size:12px }
   .intro .primary { padding-inline:1.15em }
+}
+/* Keep the rooftop pipe connections in view on narrow landscape screens. */
+@media (orientation:landscape) and (max-aspect-ratio:3/2) {
+  .slide:first-child img { object-position:75% 18% }
 }
 @media (max-height:540px) {
   .hero { --hero-bottom:5px;min-height:360px }
