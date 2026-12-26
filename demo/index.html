@@ -45,13 +45,13 @@
     </div>
   </section>
   <section class="guide">
-    <div><h2>动手体验</h2><p>选择工业、楼宇或家居场景。点击告警中的设备，再对照网络拓扑与历史读数，判断同一网关下是否有多台设备同时离线。</p></div>
-    <div class="entries"><a href="#decision">阅读手记 <svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></a><a class="" href="https://khalilzheng.cn/iot-dashboard-demo/" target="_blank" rel="noopener noreferrer">打开运维驾驶舱<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
+    <div><h2>动手体验</h2><p>打开运维总览，选择「E 区配电房」。点一条告警核对上报时间，或点「查看拓扑」检查这些设备是否共用网关。</p></div>
+    <div class="entries"><a href="#decision">阅读手记 <svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></a><a class="" href="https://khalilzheng.cn/iot-dashboard-demo/" target="_blank" rel="noopener noreferrer">打开运维总览<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
   </section>
   <section id="screens" class="gallery" aria-label="项目界面">
     <h2 class="section-title">界面实览 <span lang="en">Interface</span></h2>
     <div class="rail" aria-label="选择界面" hidden>
-      <button data-show="0" aria-pressed="true">运维驾驶舱</button>
+      <button data-show="0" aria-pressed="true">运维总览</button>
       <button data-show="1" aria-pressed="false">区域定位</button>
       <button data-show="2" aria-pressed="false">从网关找到设备</button>
       <button data-show="3" aria-pressed="false">单台设备档案</button>
@@ -59,11 +59,11 @@
       <button data-show="5" aria-pressed="false">家庭场景</button>
     </div>
     <figure class="frame" id="dashboard">
-      <a href="../img/iot-1-dashboard.webp" class="enlarge" aria-label="放大查看运维驾驶舱">
-        <img src="../img/iot-1-dashboard.webp" alt="IoT 智能运维 · 运维驾驶舱" >
+      <a href="../img/iot-1-dashboard.webp?v=zones" class="enlarge" aria-label="放大查看运维总览">
+        <img src="../img/iot-1-dashboard.webp?v=zones" alt="IoT 智能运维 · 运维总览" >
         <span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></span>
       </a>
-      <figcaption><small>01 / 06</small><h3>运维驾驶舱</h3><p>工业园区的 1,000 台设备里，930 台正常，45 台在线预警，25 台离线。在线率为 97.5%，健康设备占 93%。</p></figcaption>
+      <figcaption><small>01 / 06</small><h3>运维总览</h3><p>红色表示离线，黄色表示在线预警。初始数据里，E 区配电房有 7 台离线、6 台预警。选中该区后，告警队列和设备列表一起切换。</p></figcaption>
     </figure>
     <figure class="frame" id="map">
       <a href="../img/iot-2-map.webp" class="enlarge" aria-label="放大查看区域定位">
