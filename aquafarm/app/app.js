@@ -3,10 +3,12 @@
 const $ = q => document.querySelector(q);
 const $$ = q => [...document.querySelectorAll(q)];
 const icon = (name, size=18, cls='') => `<svg class="ico ${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${symbols[name]||''}</svg>`;
+const farmerMode=document.body.classList.contains('farmer');
 const pages = {
   home: ['LayoutDashboard', '养殖总览'], monitor: ['Activity', '水质监测'], devices: ['SlidersHorizontal','设备控制'],
   tasks: ['ClipboardList','执行中心'], alarms: ['BellRing','告警管理'], production: ['NotebookPen','生产台账']
 };
+if(farmerMode)pages.me=['UserRound','我的'];
 const metrics = {
   do: ['溶解氧','mg/L','Bubbles','#247bfa',2],
   temp: ['水温','°C','Thermometer','#fc8a29',1],
@@ -51,6 +53,7 @@ const empty = message => `<div class="empty">${icon('CircleCheck',27)}${message}
 const toggle = (on,pending) => `<span class="switch ${on?'on':''} ${pending?'busy':''}"><i>${pending?icon('LoaderCircle',13):''}</i></span>`;
 const weather = `<svg width="35" height="30" viewBox="0 0 42 34" aria-hidden="true"><defs><linearGradient id="cloud" x1="0" x2=".35" y2="1"><stop stop-color="#aedaff"/><stop offset="1" stop-color="#6caefb"/></linearGradient></defs><g stroke="#ffac26" stroke-width="2.1" stroke-linecap="round"><path d="M15 2v2m0 22v2M2 15h2m22 0h2M6 6l1.6 1.6m15 15l1.6 1.6M6 24l1.6-1.6m15-15L24 6"/></g><circle cx="15" cy="15" r="8.1" fill="#ffbf32"/><path d="M13 31A6.5 6.5 0 1 1 15 18a10 10 0 0 1 19 1 6 6 0 0 1 0 12Z" stroke="#f4f7fc" stroke-width="1.5" fill="url(#cloud)"/></svg>`;
 function renderShell(){
+  if(farmerMode)return Farmer.shell();
   const page=currentPage();
   $('#nav').innerHTML=Object.entries(pages).map(([id,[ico,title]])=>`<a href="#${id}" ${id===page?'aria-current="page"':''}>${icon(ico,18)}${title}</a>`).join('');
   $('#tools').innerHTML=`<button class="mode" data-act="demo">${icon('FlaskConical',15)}模拟模式${icon('ChevronDown',13)}</button>
@@ -59,10 +62,16 @@ function renderShell(){
     <button class="profile" data-act="profile"><b>管</b><span>管理员</span>${icon('ChevronDown',14)}</button>`;
   $('#mast').innerHTML=`<div class="mast-left">${page==='home'?`<button class="base" data-act="base"><h1>阳江滨海养殖基地</h1>${icon('ChevronDown',18)}</button>
     <span class="split"></span><span class="weather">${weather}<strong>28°C</strong> 多云 <span>东南风 2 级</span></span>`:`<h1>${pages[page][1]}</h1><span class="split"></span><button class="minor" data-act="base">${icon('MapPin',16)}阳江滨海养殖基地</button>`}</div>
-    <div class="mast-right"><span class="updated"><b class="dot ok"></b>数据更新于 <time id="clock">${time()}</time></span>${smallBtn('refresh','RefreshCw','刷新监测数据')}<span class="split"></span>${page==='tasks'?`<button class="btn primary" data-act="addPlan">${icon('Plus',16)}新建计划</button>`:`<button class="btn" data-act="export">${icon('Download',16)}${page==='production'?'导出本批':'导出报表'}</button>`}</div>`;
+    <div class="mast-right"><span class="updated"><b class="dot ok"></b>数据更新于 <time id="clock">${time()}</time></span>${smallBtn('refresh','RefreshCw','刷新监测数据')}<span class="split"></span>${!guided&&document.body.dataset.farmer?`<button class="btn phone-link" data-act="phone" aria-label="手机联动">${icon('Smartphone',16)}<span>手机联动</span></button>`:''}${page==='tasks'?`<button class="btn primary" data-act="addPlan">${icon('Plus',16)}新建计划</button>`:`<button class="btn" data-act="export">${icon('Download',16)}${page==='production'?'导出本批':'导出报表'}</button>`}</div>`;
   updateShell();
 }
 function updateShell(){
+  if(farmerMode)return Farmer.update();
+  const phone=$('.phone-link');
+  if(phone){
+    phone.classList.toggle('paired',FarmLink.peer());
+    phone.querySelector('span').textContent=FarmLink.peer()?'手机已连接':'手机联动';
+  }
   $('#clock').textContent=time();
   $('#notify').hidden=!active().length&&!Orders.open().length;
 }
@@ -196,7 +205,7 @@ function devicePage(){
 }
 function logsTable(rows){
   return rows.length?`<div class="table-wrap"><table class="records log-table"><thead><tr><th>下发时间</th><th>塘口</th><th>执行设备</th><th>控制指令</th><th>指令来源</th><th>执行状态</th><th>操作</th></tr></thead>
-    <tbody>${rows.map(l=>`<tr><td>${stamp(l.at)}</td><td>${l.pondId} 号塘</td><td>${devices[l.device][0]}</td><td>${l.on?'开启':'关闭'}</td><td>${l.source}</td><td>${logTag(l)}</td><td><button class="link" data-act="receipt" data-id="${l.id}">查看回执</button></td></tr>`).join('')}</tbody></table></div>`:empty('暂无匹配的执行记录');
+    <tbody>${rows.map(l=>`<tr><td>${stamp(l.at)}</td><td>${l.pondId} 号塘</td><td>${devices[l.device][0]}</td><td>${l.on?'开启':'关闭'}</td><td>${l.origin?l.origin+' · ':''}${l.source}</td><td>${logTag(l)}</td><td><button class="link" data-act="receipt" data-id="${l.id}">查看回执</button></td></tr>`).join('')}</tbody></table></div>`:empty('暂无匹配的执行记录');
 }
 const logTag = l => l.status==='done'?tag('已执行'):l.status==='pending'?tag('等待回执','warn'):tag('失败','danger');
 const planStates={waiting:['待执行','blue'],running:['执行中','warn'],done:['已完成','ok'],cancelled:['已取消','grey'],failed:['已中止','danger']};
@@ -254,7 +263,7 @@ function alarmModal(id){
 function receiptModal(id){
   const l=Sim.logs.find(l=>l.id===id);
   show('执行回执',()=>`<div class="modal-heading">${l.pondId} 号塘 · ${devices[l.device][0]}${logTag(l)}</div>
-    ${dl([['指令编号','CMD-'+l.id.slice(1).padStart(5,'0')],['指令来源',l.source],['操作',l.on?'开启':'关闭'],['下发时间',stamp(l.at)],['反馈时间',l.finishedAt?stamp(l.finishedAt):'等待反馈'],['设备反馈',l.detail]])}
+    ${dl([['指令编号','CMD-'+l.id.slice(1).padStart(5,'0')],['指令来源',(l.origin?l.origin+' · ':'')+l.source],['操作',l.on?'开启':'关闭'],['下发时间',stamp(l.at)],['反馈时间',l.finishedAt?stamp(l.finishedAt):'等待反馈'],['设备反馈',l.detail]])}
     ${l.status==='failed'&&Orders.open(l.pondId,l.device)[0]?`<button class="link ticket" data-ops="view" data-id="${Orders.open(l.pondId,l.device)[0].id}">查看待处理工单</button>`:''}
     ${actions(`<button class="btn" data-act="close">关闭</button><button class="btn primary" data-act="locate" data-id="${l.pondId}">定位塘口</button>`)}`);
 }
@@ -322,7 +331,7 @@ function render(){
   const page=currentPage();
   document.body.classList.toggle('map-open',ui.expanded);
   const banner=page==='tasks'&&ui.tab==='orders'||page==='production'?'':Orders.banner();
-  const html=banner+({home,monitor,devices:devicePage,tasks:tasksPage,alarms:alarmPage,production:Production.page})[page]();
+  const html=farmerMode?Farmer.page(page):banner+({home,monitor,devices:devicePage,tasks:tasksPage,alarms:alarmPage,production:Production.page})[page]();
   syncDom($('#view'),html);
   const cursor=$('.cursor:not([hidden])');
   if(cursor)Trends.hover($('.graph'),+cursor.dataset.index);
@@ -335,7 +344,7 @@ function navigate(page){
   else {render();window.scrollTo(0,0)}
 }
 function locate(id){
-  ui.pond=id; ui.map='image';resetZoom();navigate('home');
+  ui.pond=id; ui.map='image';resetZoom();navigate(farmerMode?'monitor':'home');
 }
 function resetZoom(){ui.pan=[0,0];ui.zoom=1}
 function zoomChange(amount){
@@ -345,15 +354,19 @@ function zoomChange(amount){
   else ui.pan=ui.pan.map(n=>n*(ui.zoom-1)/(z-1));
   render();
 }
-function control(id,k,on){
+async function control(id,k,on,alertId=''){
   const issue=active(id).find(a=>rule(a.key)[0]===k);
   if(on&&issue){ui.metric=issue.key;ui.hours=0;ui.pond=id}
+  if(farmerMode){
+    const result=await FarmLink.command('control',{id,device:k,on,alertId});
+    toast(result.detail);return;
+  }
   const result=Sim.control(id,k,on);
   toast(result.status==='failed'?result.detail:`${id} ${devices[k][0]} · 指令已下发，等待回执`);
 }
 function selectPond(id){
   ui.pond=id;closeModal();render();
-  if(window.innerWidth<=840&&currentPage()==='home'&&!ui.expanded) $('.detail').scrollIntoView({behavior:'smooth',block:'nearest'});
+  if(!farmerMode&&window.innerWidth<=840&&currentPage()==='home'&&!ui.expanded) $('.detail').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 
 document.addEventListener('click',event=>{
@@ -372,6 +385,12 @@ document.addEventListener('click',event=>{
   }
   const p=pond(id);
   switch(act){
+    case 'phone':show('手机联动',()=>`<div class="phone-banner">澜渔智控 · 养殖户端</div>
+      <h3>同一浏览器体验</h3><p>新标签页与管理端共用本机存档，水质、设备回执、工单及台账自动同步。</p>
+      <a class="btn" href="${document.body.dataset.farmer}" target="_blank" rel="noopener">${icon('Smartphone',16)}打开养殖户端</a>
+      <h3>另一台手机</h3><p>两台设备接入同一局域网，交换配对码。配对期间请保持双方页面打开。手机将切换为管理端数据，断开后回到本机存档。</p>
+      <button class="btn primary" data-act="pair">${icon('ScanLine',17)}${FarmLink.peer()?'已连接 · 管理配对':'跨设备配对'}</button>`);break;
+    case 'pair':FarmLink.open();break;
     case 'close': closeModal();break;
     case 'refresh': render();toast('已读取最新水质与设备状态');break;
     case 'export': exportData();break;
@@ -392,18 +411,19 @@ document.addEventListener('click',event=>{
     case 'in':zoomChange(.5);break;
     case 'out':zoomChange(-.5);break;
     case 'metric':ui.metric=key;ui.pond=id;render();$('.trend').scrollIntoView({behavior:'smooth',block:'nearest'});break;
-    case 'device':control(id,key,!p.devices[key]);break;
-    case 'auto':if(!p.auto&&active(id).length){ui.pond=id;ui.metric=active(id)[0].key;ui.hours=0}Sim.setAuto(id,!p.auto);toast(id+' 智能联动已'+(p.auto?'开启':'关闭'));break;
+    case 'device':if(farmerMode&&p.devices[key])Farmer.confirmOff(id,key);else control(id,key,!p.devices[key]);break;
+    case 'off':closeModal();control(id,key,false);break;
+    case 'auto':if(!p.auto&&active(id).length){ui.pond=id;ui.metric=active(id)[0].key;ui.hours=0}if(farmerMode){FarmLink.command('auto',{id,on:!p.auto}).then(r=>toast(r.detail));break}Sim.setAuto(id,!p.auto);toast(id+' 智能联动已'+(p.auto?'开启':'关闭'));break;
     case 'logs':Object.assign(ui,{taskPond:id,source:'all',tab:'logs'});navigate('tasks');break;
     case 'receipt':receiptModal(id);break;
     case 'alarm':alarmModal(id);break;
-    case 'ack':Sim.ack(id);toast('告警已确认');break;
+    case 'ack':if(farmerMode){FarmLink.command('ack',{id}).then(r=>toast(r.detail));break}Sim.ack(id);toast('告警已确认');break;
     case 'remedy':{
-      const a=Sim.alerts.find(a=>a.id===id);Sim.ack(id);ui.pond=a.pondId;ui.metric=a.key;
-      control(a.pondId,rule(a.key)[0],true);break;
+      const a=Sim.alerts.find(a=>a.id===id);if(!a||a.status==='resolved')break;if(!farmerMode)Sim.ack(id);ui.pond=a.pondId;ui.metric=a.key;
+      control(a.pondId,rule(a.key)[0],true,id);break;
     }
     case 'addPlan':addPlan();break;
-    case 'cancel':toast(Plans.cancel(id)?'计划已取消':'计划已开始');render();break;
+    case 'cancel':if(farmerMode){FarmLink.command('cancel',{id}).then(r=>toast(r.detail));break}toast(Plans.cancel(id)?'计划已取消':'计划已开始');render();break;
   }
 });
 document.addEventListener('change',e=>{
@@ -411,13 +431,16 @@ document.addEventListener('change',e=>{
   if(key){ui[key]=e.target.value;render()}
   if(e.target.name==='delay')$('#when').hidden=e.target.value!=='custom';
 });
-dialog.addEventListener('submit',e=>{
+dialog.addEventListener('submit',async e=>{
   if(!['scenario','schedule'].includes(e.target.id))return;
   e.preventDefault();
   const f=Object.fromEntries(new FormData(e.target));
   if(e.target.id==='schedule'){
     const at=f.delay==='custom'?new Date(f.custom).getTime():Date.now()+1000*f.delay;
-    const result=Plans.add(f.pondId,f.device,at,at+1000*f.duration);
+    if(e.submitter)e.submitter.disabled=true;
+    const result=farmerMode?await FarmLink.command('plan',{id:f.pondId,device:f.device,delay:+f.delay,at,duration:+f.duration}):Plans.add(f.pondId,f.device,at,at+1000*f.duration);
+    if(e.submitter)e.submitter.disabled=false;
+    if(!dialog.open||!e.target.isConnected)return;
     if(!result.ok){$('.form-error').textContent=result.detail;return}
     Object.assign(ui,{taskPond:'all',tab:'plans'});navigate('tasks');toast(result.detail);
   }else{
@@ -463,7 +486,7 @@ window.addEventListener('resize',()=>{if(ui.zoom>1){resetZoom();render()}});
 document.addEventListener('fullscreenchange',renderShell);
 function route(){
   ui.expanded=false;closeModal();resetZoom();
-  document.title=pages[currentPage()][1]+' · 澜渔智控';
+  document.title=farmerMode?Farmer.title()+' · 澜渔智控养殖户端':pages[currentPage()][1]+' · 澜渔智控';
   $('#view').replaceChildren();renderShell();render();window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',route);
@@ -493,6 +516,7 @@ Sim.subscribe(()=>{
   pendingBefore=Sim.logs.filter(l=>l.status==='pending');
   Trends.sample();render();
 });
-setInterval(()=>Sim.tick(),2000);
+window.FarmLink?.init();
+setInterval(()=>Sim.sample(),2000);
 setInterval(()=>{if(Plans.tick())render()},1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){Plans.tick();render()}});

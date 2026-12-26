@@ -570,3 +570,37 @@ html:has(#primary-nav) { scroll-padding-top:var(--nav) }
   .aqua-slide::after{background:linear-gradient(180deg,#04080c63,transparent 34%,#08131c52 58%,#09121dd9)}
   .hero .aqua-slide .headline{font-size:clamp(30px,9.5vw,58px)}
 }
+
+/* Two live views share the same simulated ponds. */
+.aqua-actions { display:flex;align-items:center;gap:12px }
+.aqua-actions a { white-space:nowrap }
+.farmer-entry {
+  display:inline-flex;align-items:center;gap:.58em;min-height:46px;padding:.66em 1.16em;
+  border:1px solid #fff9;border-radius:.34em;color:#fff;background:#0e131988;
+  letter-spacing:.04em;font-size:var(--small);line-height:1.2;font-weight:600;
+  transition:background .2s,transform .2s;
+}
+.farmer-entry:hover { background:#171c23;transform:translateY(-2px) }
+.aquafarm .aqua-actions a { min-width:126px;justify-content:center;gap:.6em }
+.aquafarm+.guide .entries { flex-shrink:0 }
+.aqua-launch {
+  display:flex;align-items:center;gap:12px;position:absolute;right:4%;bottom:calc(5.7% - 11px);
+  color:#fff;text-shadow:0 1px 5px #000c;font-size:13px;
+}
+.aqua-launch a { display:inline-flex;align-items:center;min-height:44px;gap:3px }
+.aqua-launch a:hover,.aqua-launch a:focus-visible { color:#ff9a3a }
+.aqua-launch a:focus-visible { outline-offset:-2px }
+.project-card:has(.aqua-launch) .project-link::after { background:linear-gradient(0deg,#03080deb,transparent 43%) }
+@media (max-width:1100px) {
+  .aqua-launch { bottom:0 }
+}
+@media (max-width:680px) {
+  .aqua-actions { gap:10px }
+  .farmer-entry { min-height:44px;padding-inline:1em }
+  .aqua-launch { bottom:6px }
+  .aquafarm+.guide .entries { column-gap:12px }
+}
+@media (max-width:355px) {
+  .aqua-launch { font-size:12px;gap:9px }
+  .aqua-slide .aqua-actions a { padding-inline:.95em }
+}

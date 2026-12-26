@@ -1,0 +1,36 @@
+#pair-dialog{padding:0;width:466px;max-width:calc(100vw - 24px);max-height:92vh;max-height:92dvh;margin:auto;border:0;border-radius:16px;color:#132843;background:white;box-shadow:0 24px 75px #0e223f33;font:14px/1.55 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;overscroll-behavior:contain;overflow:auto}
+#pair-dialog::backdrop{background:#061e416a;backdrop-filter:blur(3px)}
+#pair-dialog *{box-sizing:border-box}
+#pair-dialog [hidden]{display:none!important}
+#pair-dialog p,#pair-dialog h2{margin:0}
+#pair-dialog .pair-top,#pair-dialog .pair-buttons,#pair-dialog .pair-copy,#pair-dialog .pair-label{display:flex;align-items:center;gap:10px}
+#pair-dialog .pair-top{position:sticky;top:0;z-index:1;justify-content:space-between;background:white;border-bottom:1px solid #e5edf5;padding:10px 16px 10px 21px}
+#pair-dialog h2{font-size:17px;font-weight:650}
+#pair-dialog button{cursor:pointer;min-height:36px;white-space:nowrap;border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;font-weight:500;border:1px solid #d6e3f3;background:white;color:#1569de}
+#pair-dialog button:hover{filter:brightness(.96)}
+#pair-dialog #pair-hide{border:none;color:#526580;font:23px/1 system-ui;min-width:36px;padding:0}
+#pair-dialog .pair-body{padding:16px 21px 20px}
+#pair-dialog .pair-note{padding:10px 13px;border-radius:9px;background:#eef6ff;color:#426290;font-size:13px}
+#pair-dialog #pair-intro{margin-top:13px;color:#233c5c}
+#pair-dialog #pair-qr{display:block;width:min(100%,274px);margin:5px auto;border-radius:7px;image-rendering:pixelated}
+#pair-dialog textarea{width:100%;display:block;min-width:0;resize:none;border-radius:8px;border:1px solid #d7e2ef;padding:9px;color:#223957;font:13px/1.4 ui-monospace,monospace;overflow-wrap:anywhere}
+#pair-dialog #pair-out{background:#f4f8fd;white-space:pre;overflow:hidden;color:#57708a}
+#pair-dialog .pair-label{justify-content:space-between;margin:14px 0 7px}
+#pair-dialog #pair-prompt{font-size:14px;color:#203a59}
+#pair-dialog #pair-scan{border:0;min-height:31px;padding:4px 0}
+#pair-dialog #pair-video{width:100%;max-height:235px;background:#122742;display:block;object-fit:contain;border-radius:7px;margin-bottom:9px}
+#pair-dialog #pair-local{display:block;margin-top:8px;color:#627993;font-size:12px}
+#pair-dialog #pair-error:not(:empty){margin-top:10px;color:#a15a1b;font-size:13px}
+#pair-dialog .pair-buttons{justify-content:flex-end;margin-top:15px}
+#pair-dialog #pair-confirm{background:#176df2;border-color:#176df2;color:white}
+#pair-dialog #pair-disconnect{color:#c7393f;background:#fff4f4;border-color:#f7d4d6}
+@media(max-width:500px){
+  #pair-dialog .pair-body{padding:12px 15px 17px}
+  #pair-dialog .pair-top{padding:8px 12px 8px 15px}
+  #pair-dialog .pair-note{font-size:12px}
+  #pair-dialog textarea{font-size:16px}
+  #pair-dialog .pair-label{gap:6px}
+  #pair-dialog #pair-prompt{font-size:13px}
+  #pair-dialog button{min-height:39px;padding-inline:9px}
+  #pair-dialog #pair-qr{width:min(100%,262px)}
+}

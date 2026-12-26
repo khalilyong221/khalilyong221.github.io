@@ -4,18 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>澜渔智控 · khalilzheng</title>
-  <meta name="description" content="智慧水产交互原型。模拟 B02 虾塘低氧处置，从远程增氧、核对运行反馈到现场复测与工单复核。">
+  <meta name="description" content="澜渔智控智慧水产交互原型。用管理端和养殖户端联动模拟 B02 虾塘低氧处置，核对设备反馈、现场复测和投喂记录。">
   <meta name="theme-color" content="#101113">
   <link rel="canonical" href="https://khalilzheng.cn/aquafarm/">
   <meta property="og:title" content="澜渔智控 · khalilzheng">
-  <meta property="og:description" content="模拟鱼塘与虾塘管理，体验一次低氧告警从发现到复核的过程。">
+  <meta property="og:description" content="从管理端到养殖户手机，体验虾塘低氧告警、远程增氧和现场复测。">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://khalilzheng.cn/aquafarm/">
   <meta property="og:image" content="https://khalilzheng.cn/img/aqua-aerator.webp">
-  <meta property="og:image:alt" content="澜渔智控 · 鱼塘与虾塘俯视图">
+  <meta property="og:image:alt" content="澜渔智控 · 池塘中的增氧机">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../site.css?v=aqua1">
+  <link rel="stylesheet" href="../site.css?v=aqua2">
   <script defer src="../site.js"></script>
 </head>
 <body id="top" class="project-page">
@@ -40,13 +40,16 @@
       <a class="back" href="/#works"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M15.5 4 7.5 12l8 8"/></svg> 精选作品</a>
       <p class="eyebrow">智慧水产<span>/</span>交互原型</p>
       <h1 class="headline">澜渔智控</h1>
-      <p class="summary">模拟管理三口鱼塘和三口虾塘。从 B02 虾塘的一次低氧告警开始，跟进增氧、现场处理和复测。</p>
-      <div class="actions"><a class="primary" href="/aquafarm/app/" target="_blank" rel="noopener noreferrer">在线体验<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a> <a class="source" href="https://github.com/khalilyong221/khalilyong221.github.io/tree/main/aquafarm/app" target="_blank" rel="noopener noreferrer">GitHub 源码<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
+      <p class="summary">模拟管理三口鱼塘、三口虾塘。查看水质，用手机启动增氧机、登记投喂。</p>
+      <div class="actions aqua-actions">
+        <a class="primary" href="/aquafarm/app/" target="_blank" rel="noopener noreferrer" aria-label="打开澜渔智控管理端（新窗口）"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><rect x="2" y="3.5" width="20" height="14" rx="2"/><path d="M12 18v3M8 21h8"/></svg>管理端</a>
+        <a class="farmer-entry" href="/aquafarm/farmer/" target="_blank" rel="noopener noreferrer" aria-label="打开澜渔智控养殖户端（新窗口）"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M11 18.5h2"/></svg>养殖户端</a>
+      </div>
     </div>
   </section>
   <section class="guide">
-    <div><h2>动手体验</h2><p>打开「低氧演练」，系统会选中 B02 南美白对虾塘并触发告警。试着启动增氧机，看看设备状态和溶氧读数分别在什么时候变化。</p></div>
-    <div class="entries"><a href="#decision">阅读手记 <svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></a><a href="/aquafarm/app/?demo=oxygen" target="_blank" rel="noopener noreferrer">低氧演练<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
+    <div><h2>两端一起体验</h2><p>在同一浏览器打开两端即可自动同步。跨设备请接入同一局域网。管理端在「手机联动」中选择「跨设备配对」，手机点「配对」后扫码或粘贴配对链接。管理端确认回传码后，请保持两端页面打开。</p></div>
+    <div class="entries"><a href="#decision">阅读手记 <svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></a><a href="/aquafarm/app/?demo=oxygen" target="_blank" rel="noopener noreferrer">低氧演练<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a><a href="https://github.com/khalilyong221/khalilyong221.github.io/tree/main/aquafarm" target="_blank" rel="noopener noreferrer">GitHub 源码<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
   </section>
   <section id="screens" class="gallery" aria-label="项目界面">
     <h2 class="section-title">界面实览 <span lang="en">Interface</span></h2>

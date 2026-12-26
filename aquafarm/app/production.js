@@ -8,6 +8,12 @@ window.Production = (() => {
   };
   const filters={all:'全部记录',pending:'待复查',...Object.fromEntries(Object.entries(types).map(([k,v])=>[k,v[0]]))};
   const readings=['do','temp','ph','nh3'];
+  const fieldsByType={patrol:['observation'],feed:['feed','kg','intake'],sample:['count','grams'],issue:[],check:['parent','result']};
+  const observations=['活动正常','活动异常','设施完好','设施异常','其他'];
+  const intakes=['摄食正常','摄食减弱','有剩料','未观察'];
+  const results=['已解决','仍需跟进'];
+  const paired=()=>window.FarmStore?.remote===true;
+  const farmer=()=>document.body.classList.contains('farmer');
   const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const date=t=>new Date(t).getFullYear()+'-'+md(t);
   const round=n=>Number(n.toFixed(2));
@@ -37,26 +43,33 @@ window.Production = (() => {
   }
 
   function save(){
+    if(paired())return false;
     try{(window.FarmStore||localStorage).setItem(key,JSON.stringify(db));return true}catch{return false}
   }
-  function reset(){filter='all';db=seed();save()}
-  function restore(){
+  function reset(){
+    filter='all';
+    if(paired()){if(!pull())db=seed();return}
+    db=seed();save();
+  }
+  // 由页面统一监听跨标签或配对消息。重读不写入，也不打断当前的筛选和表单。
+  function pull(){
     try{
       const stored=JSON.parse((window.FarmStore||localStorage).getItem(key));
-      if(Sim.ponds.every(p=>stored?.[p.id]?.code?.startsWith(p.id+'-')&&
+      if(Sim.ponds.every(p=>typeof stored?.[p.id]?.code==='string'&&stored[p.id].code.startsWith(p.id+'-')&&
+        /^\w{3}-\d{6}$/.test(stored[p.id].code)&&Array.isArray(stored[p.id].rows)&&
         stored[p.id].rows.every(r=>Object.hasOwn(types,r.type)&&typeof r.id==='string'&&
           Number.isFinite(r.at)&&readings.every(k=>Number.isFinite(r.water[k]))))){
         db=stored;
-        return;
+        return true;
       }
     }catch{ /* 禁用浏览器存储时，保留当前页面录入。 */ }
-    reset();
+    return false;
   }
 
   const find=id=>batch().rows.find(r=>r.id===id);
-  const lastReview=id=>batch().rows.find(r=>r.type==='check'&&r.parent===id);
   const incident=r=>r.type==='issue'||(r.type==='patrol'&&['活动异常','设施异常'].includes(r.observation));
-  const pending=r=>incident(r)&&lastReview(r.id)?.result!=='已解决';
+  const needsReview=(r,rows)=>incident(r)&&rows.find(c=>c.type==='check'&&c.parent===r.id)?.result!=='已解决';
+  const pending=r=>needsReview(r,batch().rows);
   const incidentText=r=>r?.note||r?.observation||'现场异常';
   function summary(r){
     switch(r.type){
@@ -132,7 +145,7 @@ window.Production = (() => {
 
   function detail(r){
     const parent=r.type==='check'?find(r.parent):null;
-    const pairs=[['登记时间',date(r.at)+' '+time(r.at)],['登记人',esc(r.operator)]];
+    const pairs=[['登记时间',date(r.at)+' '+time(r.at)],['登记人',esc(r.operator)],['登记来源',esc(r.origin||'管理端')]];
     if(r.type==='feed')pairs.push(['饲料',esc(r.feed)],['登记用料',esc(r.kg)+' kg'],['摄食情况',esc(r.intake)]);
     if(r.type==='sample')pairs.push(['样本',esc(r.count)+' 尾 · '+esc(r.grams)+' g'],['平均体重',round(r.grams/r.count)+' g/尾']);
     if(r.type==='patrol')pairs.push(['巡塘观察',esc(r.observation)]);
@@ -152,23 +165,24 @@ window.Production = (() => {
   const input=(name,title,attrs)=>`<label>${title}<input name="${name}" required ${attrs}></label>`;
   function fields(type){
     switch(type){
-      case 'patrol':return choice('observation','巡塘观察',['活动正常','活动异常','设施完好','设施异常','其他']);
+      case 'patrol':return choice('observation','巡塘观察',observations);
       case 'feed':return input('feed','饲料名称','maxlength="32" placeholder="品名或批号"')+
         input('kg','实际用料（kg）','type="number" step="0.01" min="0.01" max="99999"')+
-        choice('intake','摄食情况',['摄食正常','摄食减弱','有剩料','未观察']);
+        choice('intake','摄食情况',intakes);
       case 'sample':return input('count','样本（尾）','type="number" min="1" max="99999" step="1"')+
         input('grams','总重（g）','type="number" min="0.01" step="0.01" max="9999999"');
-      case 'check':return choice('result','复查结果',['已解决','仍需跟进']);
+      case 'check':return choice('result','复查结果',results);
       default:return '';
     }
   }
   function editor(type='patrol',parent=null){
+    if(!Object.hasOwn(types,type)||type==='check'&&!parent)return;
     const kinds=Object.fromEntries(Object.entries(types).filter(([k])=>k!=='check').map(([k,v])=>[k,v[0]]));
-    show(parent?'登记复查':'新增生产记录',`<form data-prod-form="${esc(parent?.id||'')}" class="prod-form">
+    show(parent?'登记复查':'新增生产记录',`<form data-prod-form="${esc(parent?.id||'')}" data-pond-id="${esc(pond().id)}" data-batch="${esc(batch().code)}" data-paired="${paired()}" class="prod-form">
       <div class="prod-context">${esc(pond().species)} · 批次 ${esc(batch().code)}</div>
       ${parent?`<p>原异常 · ${esc(incidentText(parent))}</p>`:`<label>记录类型<select name="type" data-prod-kind>${options(kinds,type)}</select></label>`}
       <div data-prod-fields>${fields(type)}</div>
-      ${input('operator','登记人','maxlength="16" value="管理员"')}
+      ${input('operator','登记人',`maxlength="16" value="${farmer()?'养殖户':'管理员'}"`)}
       <label class="prod-memo"><span>${parent?'复查情况':type==='issue'?'异常描述':'备注'}</span>
         <textarea name="note" maxlength="180" rows="3" ${parent||type==='issue'?'required':'placeholder="选填"'}></textarea></label>
       <small>保存时同步记录模拟水质。现场复查与系统告警分别管理。</small>
@@ -176,33 +190,103 @@ window.Production = (() => {
       ${actions(button('close','取消','','btn')+'<button class="btn primary" type="submit">保存记录</button>')}
     </form>`);
   }
-  function submit(e){
+  const fail=detail=>({ok:false,detail});
+  const textOk=(s,max)=>typeof s==='string'&&s.length<=max&&s.trim()!==''&&!/[\x00-\x1f\x7f]/.test(s);
+  const weight=(n,max)=>Number.isFinite(n)&&n>=.01&&n<=max&&round(n)===n;
+
+  // 设备时间、快照、编号和来源均由接收端填写。只接受当前批次对应表单的字段。
+  function validate(data){
+    if(!data||typeof data!=='object'||![Object.prototype,null].includes(Object.getPrototypeOf(data)))return '记录格式无效';
+    if(typeof data.type!=='string'||!Object.hasOwn(types,data.type))return '请选择记录类型';
+    const names=['pondId','code','type','operator','note',...fieldsByType[data.type]];
+    if(Reflect.ownKeys(data).length!==names.length||!names.every(k=>Object.hasOwn(data,k)))return '记录字段不匹配';
+    const p=Sim.ponds.find(p=>p.id===data.pondId);
+    if(!p||batch(p)?.code!==data.code)return '塘口或在养批次已变更，请重新登记';
+    if(!textOk(data.operator,16))return '请填写登记人，最多 16 个字';
+    if(typeof data.note!=='string'||data.note.length>180||/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(data.note))return '请检查现场说明，最多 180 个字';
+    if(['check','issue'].includes(data.type)&&!data.note.trim())return '请补充现场情况';
+    switch(data.type){
+      case 'feed':
+        if(!textOk(data.feed,32)||!weight(data.kg,99999)||!intakes.includes(data.intake))return '请检查饲料名称、实际用料与摄食情况';
+        break;
+      case 'sample':
+        if(!Number.isInteger(data.count)||data.count<1||data.count>99999||!weight(data.grams,9999999))return '请检查样本尾数和总重';
+        break;
+      case 'patrol':
+        if(!observations.includes(data.observation))return '请选择巡塘观察结果';
+        break;
+      case 'check':{
+        if(!results.includes(data.result))return '请选择复查结果';
+        const rows=batch(p).rows;
+        const parent=rows.find(r=>r.id===data.parent);
+        if(!parent||!needsReview(parent,rows))return '该异常已完成复查或不属于本批次';
+        break;
+      }
+    }
+    return '';
+  }
+
+  function append(data,fromPeer){
+    if(paired())return fail('请由管理端保存记录');
+    const fresh=pull();
+    if(!fresh&&fromPeer)return fail('管理端无法读取台账，请稍后重试');
+    const error=validate(data);
+    if(error)return fail(error);
+    const p=Sim.ponds.find(p=>p.id===data.pondId);
+    const {code,rows}=batch(p),at=Date.now(),id=code+'-'+(rows.length+1);
+    if(!Number.isSafeInteger(at)||at<=0||!Number.isFinite(new Date(at).getTime())||rows.some(r=>r.id===id))return fail('请检查管理端时间和台账编号');
+    if(!readings.every(k=>Number.isFinite(p.metrics[k])))return fail('水质快照不完整，请稍后重试');
+    const r={id,at,type:data.type,operator:data.operator.trim(),note:data.note.trim(),
+      origin:fromPeer||farmer()?'养殖户':'管理端',water:Object.fromEntries(readings.map(k=>[k,p.metrics[k]]))};
+    for(const k of fieldsByType[data.type])r[k]=typeof data[k]==='string'?data[k].trim():data[k];
+    rows.unshift(r);
+    const saved=save();
+    if(!saved&&fromPeer){
+      rows.shift();
+      return fail('管理端未能保存记录，请检查存储空间');
+    }
+    return {ok:true,detail:saved?'已保存'+types[data.type][0]+'记录及水质快照':'浏览器存储不可用，本条记录仅保留至页面关闭'};
+  }
+  function receive(payload){
+    return append(payload,true);
+  }
+
+  async function submit(e){
     const form=e.target;
     if(!form.matches('[data-prod-form]'))return;
     e.preventDefault();e.stopPropagation();
-    const f=Object.fromEntries(new FormData(form)),parent=form.dataset.prodForm;
+    if(form.hasAttribute('aria-busy'))return;
     const error=text=>form.querySelector('.form-error').textContent=text;
-    const {rows,code}=batch();
-    const type=parent?'check':f.type;
-    const r={id:code+'-'+(rows.length+1),at:Date.now(),type,operator:f.operator.trim(),note:f.note.trim(),water:{...pond().metrics}};
-    if(!r.operator||r.operator.length>16)return error('请填写登记人');
-    if((type==='check'||type==='issue')&&!r.note)return error('请补充现场情况');
-    if(type==='feed'){
-      if(!f.feed.trim()||!(+f.kg>0&&+f.kg<=99999))return error('请填写饲料名称与实际用料');
-      Object.assign(r,{kg:+f.kg,feed:f.feed.trim(),intake:f.intake});
-    }else if(type==='sample'){
-      if(!Number.isInteger(+f.count)||+f.count<1||!(+f.grams>0&&+f.grams<=9999999))return error('请填写样本尾数和总重');
-      Object.assign(r,{count:+f.count,grams:+f.grams});
-    }else if(type==='patrol'){
-      r.observation=f.observation;
-    }else if(type==='check'){
-      if(!find(parent)||!pending(find(parent)))return error('该异常已完成复查');
-      Object.assign(r,{parent,result:f.result});
-    }else if(type!=='issue')return error('请选择记录类型');
-    rows.unshift(r);
-    const saved=save();
-    filter='all';closeModal();render();
-    toast(saved?'已保存'+types[type][0]+'记录及水质快照':'浏览器存储不可用，本条记录仅保留至页面关闭');
+    if(form.dataset.paired!==String(paired()))return error('连接状态已更新，请重新打开登记表');
+    const data=Object.fromEntries(new FormData(form));
+    data.pondId=form.dataset.pondId;
+    data.code=form.dataset.batch;
+    if(form.dataset.prodForm){data.type='check';data.parent=form.dataset.prodForm}
+    for(const k of ['kg','grams','count'])if(Object.hasOwn(data,k))data[k]=Number(data[k]);
+    const waiting=paired();
+    const submitBtn=form.querySelector('[type=submit]');
+    form.setAttribute('aria-busy','true');submitBtn.disabled=true;error('');
+    try{
+      let result;
+      if(waiting){
+        pull();
+        const reason=validate(data);
+        if(reason)return error(reason);
+        submitBtn.textContent='提交中…';
+        result=await FarmLink.command('record',data);
+      }else{
+        // 多标签同时提交时，将读取最新台账和追加记录放在同一把浏览器锁内。
+        result=navigator.locks?await navigator.locks.request(key,()=>append(data,false)):append(data,false);
+      }
+      if(result?.ok!==true)return error(result?.detail||'登记失败，请重试');
+      if(waiting)pull();
+      if(form.isConnected&&form.closest('dialog[open]')){filter='all';closeModal();render()}
+      toast(result.detail);
+    }catch{
+      error(waiting?'管理端未响应，请核对连接后重试':'保存失败，请稍后重试');
+    }finally{
+      form.removeAttribute('aria-busy');submitBtn.disabled=false;submitBtn.textContent='保存记录';
+    }
   }
 
   function csvCell(v){
@@ -212,8 +296,8 @@ window.Production = (() => {
   }
   function exportData(){
     const p=pond(),{code,rows}=batch(p);
-    const table=[['塘口','品种','批次','记录编号','登记时间','类型','登记人','巡塘观察','饲料','实际用料(kg)','摄食情况','样本尾数','总重(g)','均重(g/尾)','状态','关联异常编号','现场说明','溶解氧(mg/L)','水温(°C)','pH','氨氮(mg/L)','数据来源'],
-      ...rows.map(r=>[p.id,p.species,code,r.id,date(r.at)+' '+time(r.at),types[r.type][0],r.operator,r.observation,r.feed,r.kg,r.intake,r.count,r.grams,r.type==='sample'?round(r.grams/r.count):'',status(r)[0],r.parent,r.note,...readings.map(k=>val(k,r.water[k])),'模拟'])];
+    const table=[['塘口','品种','批次','记录编号','登记时间','类型','登记人','巡塘观察','饲料','实际用料(kg)','摄食情况','样本尾数','总重(g)','均重(g/尾)','状态','关联异常编号','现场说明','溶解氧(mg/L)','水温(°C)','pH','氨氮(mg/L)','登记来源','数据来源'],
+      ...rows.map(r=>[p.id,p.species,code,r.id,date(r.at)+' '+time(r.at),types[r.type][0],r.operator,r.observation,r.feed,r.kg,r.intake,r.count,r.grams,r.type==='sample'?round(r.grams/r.count):'',status(r)[0],r.parent,r.note,...readings.map(k=>val(k,r.water[k])),r.origin||'管理端','模拟'])];
     const csv=table.map(row=>row.map(csvCell).join(',')).join('\r\n');
     const link=document.createElement('a');
     link.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}));
@@ -223,7 +307,8 @@ window.Production = (() => {
   }
   function init(){
     if(ready)return;
-    ready=true;restore();
+    ready=true;
+    if(!pull())reset();
     document.addEventListener('submit',submit,true);
     document.addEventListener('change',e=>{
       const el=e.target;
@@ -254,5 +339,5 @@ window.Production = (() => {
       if(act==='export')exportData();
     });
   }
-  return {init,reset,page,exportData};
+  return {init,reset,pull,receive,editor,page,exportData};
 })();

@@ -645,3 +645,17 @@ form select,form input{height:38px;width:68%;min-width:0;border:1px solid #d8e2e
   .top{gap:38px}
   nav{gap:16px}
 }
+
+
+.phone-banner{background:linear-gradient(90deg,#063758df,#07466533),url('../../img/aqua-aerator-sm.webp') center 48%/cover;color:white;font-size:19px;font-weight:650;padding:40px 16px;border-radius:12px}
+.phone-banner~p{font-size:14px;line-height:1.75;color:var(--text);margin:8px 0 12px}
+.phone-banner~h3{font-size:16px;margin:20px 0 0}
+.phone-banner~.btn{width:100%;height:42px}
+.phone-link.paired{background:#e5f8f1;border-color:#ace3d4;color:#06795d}
+@media(max-width:990px) and (min-width:841px){.mast-right .updated{display:none}}
+@media(max-width:520px){
+ .phone-link span{display:none}
+ .mast-right .phone-link{width:34px;padding:0}
+ .mast-right{gap:6px}
+}
+@media(max-width:375px){.mast-left .weather{display:none}}
