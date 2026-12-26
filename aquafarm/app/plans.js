@@ -3,17 +3,31 @@
   'use strict';
   const { Sim } = window;
   const key = 'aquafarm.plans.v1';
-  const list = [], commands = {};
-  try {
-    const saved = JSON.parse((window.FarmStore || localStorage).getItem(key));
-    if (Array.isArray(saved?.list) && saved.commands) {
-      list.push(...saved.list);
-      Object.assign(commands, saved.commands);
-    }
-  } catch { /* 无存储权限时仍可运行本次演示。 */ }
+  const list = [];
+  const remote = () => window.FarmStore?.remote === true;
+  let commands = {}, snapshot = null;
+
+  // 一起读取计划与在途指令编号，以便别页继续跟踪原来的启停回执。
+  function pull() {
+    try {
+      const raw = (window.FarmStore || localStorage).getItem(key) ?? null;
+      if (raw === snapshot) return false;
+      const saved = raw === null ? { list: [], commands: {} } : JSON.parse(raw);
+      if (!Array.isArray(saved?.list) || !saved.commands) return false;
+      list.splice(0, list.length, ...saved.list);
+      commands = saved.commands;
+      snapshot = raw;
+      return true;
+    } catch { return false; }
+  }
 
   function save() {
-    try { (window.FarmStore || localStorage).setItem(key, JSON.stringify({ list, commands })); } catch {}
+    if (remote()) return;
+    try {
+      const raw = JSON.stringify({ list, commands });
+      (window.FarmStore || localStorage).setItem(key, raw);
+      snapshot = raw;
+    } catch { /* 无存储权限时仍可运行本次演示。 */ }
   }
 
   const pond = id => Sim.ponds.find(p => p.id === id);
@@ -21,6 +35,8 @@
   const reject = detail => ({ ok: false, detail });
 
   function add(pondId, device, at, until) {
+    if (remote()) return reject('请通过管理端创建计划');
+    pull();
     if (typeof device !== 'string' || !Object.hasOwn(pond(pondId)?.devices || {}, device))
       return reject('请选择有效的塘口和设备');
     if (![at, until].every(Number.isSafeInteger) || at < Date.now() || until <= at || until > 8.64e15)
@@ -36,6 +52,8 @@
   }
 
   function cancel(id) {
+    if (remote()) return false;
+    pull();
     const p = list.find(item => item.id === id);
     if (p?.status !== 'waiting') return false;
     p.status = 'cancelled';
@@ -78,18 +96,24 @@
   }
 
   function tick() {
+    if (remote()) return false;
+    Sim.pull();
+    const refreshed = pull();
     const now = Date.now();
     let changed = false;
     for (const p of list) if (active(p) && step(p, now)) changed = true;
     if (changed) save();
-    return changed;
+    return changed || refreshed;
   }
 
   function reset() {
+    if (remote()) return false;
+    pull();
     list.length = 0;
-    for (const id of Object.keys(commands)) delete commands[id];
+    commands = {};
     save();
   }
 
-  window.Plans = { list, add, cancel, tick, reset };
+  pull();
+  window.Plans = { list, add, cancel, tick, reset, pull };
 })();

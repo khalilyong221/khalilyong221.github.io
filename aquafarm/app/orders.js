@@ -3,18 +3,30 @@ const Orders = (()=>{
   const storageKey='aquafarm.work.v1';
   const stages=['待派单','待接单','现场处理','待复核','已关闭'];
   const colors=['danger','warn','blue','purple','ok'];
-  let list=[],selected='',filter='open';
+  let list=[],selected='',filter='open',snapshot=null;
+  const remote=()=>window.FarmStore?.remote===true;
+  const readOnly=()=>remote()||document.body.classList.contains('farmer');
   const teams=['机电一班','机电二班','塘口巡检组'];
   function save(){
-    try{(window.FarmStore||localStorage).setItem(storageKey,JSON.stringify(list))}catch{}
-  }
-  function init(){
+    if(remote())return;
     try{
-      const saved=JSON.parse((window.FarmStore||localStorage).getItem(storageKey));
-      if(Array.isArray(saved))list=saved.filter(o=>/^W\d+$/.test(o.id)&&pond(o.pondId)&&Object.hasOwn(devices,o.device)&&stages[o.step]&&Array.isArray(o.events));
+      const raw=JSON.stringify(list);
+      (window.FarmStore||localStorage).setItem(storageKey,raw);
+      snapshot=raw;
     }catch{}
-    sync();
   }
+  function pull(){
+    try{
+      const raw=(window.FarmStore||localStorage).getItem(storageKey)??null;
+      if(raw===snapshot)return false;
+      const saved=raw===null?[]:JSON.parse(raw);
+      if(!Array.isArray(saved))return false;
+      list=saved.filter(o=>/^W\d+$/.test(o.id)&&pond(o.pondId)&&Object.hasOwn(devices,o.device)&&stages[o.step]&&Array.isArray(o.events));
+      snapshot=raw;
+      return true;
+    }catch{return false}
+  }
+  function init(){sync()}
   const escape=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
   const keyOf=d=>({aerator:'do',pump:'temp'})[d];
   const faultFor=o=>Sim.faults.find(f=>f.id===o.fault);
@@ -33,6 +45,9 @@ const Orders = (()=>{
     return item;
   }
   function sync(){
+    pull();
+    if(readOnly())return;
+    Sim.pull();
     for(const f of Sim.faults){
       if(f.repairedAt||list.some(o=>o.fault===f.id))continue;
       const existing=open(f.pondId,f.device)[0];
@@ -50,11 +65,43 @@ const Orders = (()=>{
     Object.assign(ui,{tab:'orders',pond:item.pondId,taskPond:'all'});
     navigate('tasks');
   }
-  function jump(a){
-    const device=rule(a.key)[0];
-    const item=open(a.pondId,device)[0]||create(a.pondId,device,null,a);
+  // 管理端处理远端申请时不能切换管理端当前页面。重复申请复用同一工单。
+  function request(alertId){
+    if(remote())return {ok:false,detail:'请通过管理端申请工单'};
+    Sim.pull();
+    pull();
+    const a=Sim.alerts.find(a=>a.id===alertId);
+    if(!a||a.status==='resolved')return {ok:false,detail:'告警已恢复或不存在'};
+    const device=rule(a.key)[0], existing=open(a.pondId,device)[0];
+    const item=existing||create(a.pondId,device,null,a);
+    if(existing&&item.alert!==a.id){
+      item.alert=a.id;
+      if(item.step===3)item.step=2;
+      note(item,'新增水质告警，需重新核对读数');
+    }
     if(a.status==='open')Sim.ack(a.id);
-    view(item.id);
+    return {ok:true,detail:(existing?'已关联工单 ':'已生成工单 ')+item.id};
+  }
+  async function jump(id,button){
+    const a=Sim.alerts.find(a=>a.id===id);
+    if(!a)return toast('告警不存在');
+    button.disabled=true;
+    let result;
+    try{
+      result=readOnly()&&typeof FarmLink!=='undefined'
+        ?await FarmLink.command('work',{id}):request(id);
+    }catch{
+      return toast('管理端连接失败，请重试');
+    }finally{button.disabled=false}
+    if(!result?.ok)return toast(result?.detail||'申请失败，请重试');
+    Sim.pull();
+    pull();
+    const item=open(a.pondId,rule(a.key)[0])[0]||list.find(o=>o.alert===id);
+    if(item)return view(item.id);
+    // 远端确认可能早于新快照到达，先定位对应塘口的工单列表。
+    filter='open';selected='';
+    Object.assign(ui,{tab:'orders',pond:a.pondId,taskPond:a.pondId});
+    navigate('tasks');
   }
   function ticket(a){
     const existing=open(a.pondId,rule(a.key)[0])[0]||list.find(o=>o.alert===a.id);
@@ -86,7 +133,10 @@ const Orders = (()=>{
     const failed=Sim.logs.find(l=>l.faultId&&l.faultId===o.fault&&l.status==='failed');
     const progress=stages.map((s,i)=>`<li class="${i<o.step?'done':i===o.step?'current':''}"><i>${i<o.step?icon('Check',13):i+1}</i>${s}</li>`).join('');
     let hint='',action='';
-    if(o.step===0){
+    if(readOnly()){
+      hint=closed?'工单已关闭，以下为关单复测记录。':'由管理端安排现场处理，可在这里查看进度。';
+      action=btn(o,'locate','回到塘口',false,false);
+    }else if(o.step===0){
       hint='选择值班班组。派单后，可在本页模拟现场人员接单。';
       action=`<label class="select"><select id="team" aria-label="指派班组">${teams.map(t=>`<option>${t}</option>`).join('')}</select>${icon('ChevronDown',14)}</label>`+btn(o,'assign','派单');
     }else if(o.step===1){
@@ -111,7 +161,7 @@ const Orders = (()=>{
         <div><small>${closed?'关单复测':'当前读数'}</small><strong class="${alert&&!closed?'bad':''}">${k?reading(k,sample[k]):(confirmed?'试机通过':'未通过')}</strong></div>
         <div><small>${devices[o.device][0]}反馈</small><strong>${closed?'已复核':pending?'等待回执':fault?'设备异常':on?'运行中':'已关闭'}</strong></div>
       </div>
-      ${o.step===2&&ok?'<label class="wo-report">现场记录<input id="wo-note" maxlength="120" placeholder="可补充处理措施或复测情况"></label>':''}
+      ${!readOnly()&&o.step===2&&ok?'<label class="wo-report">现场记录<input id="wo-note" maxlength="120" placeholder="可补充处理措施或复测情况"></label>':''}
       <div class="wo-next"><p>${hint}</p><div>${action}</div></div>
       <div class="wo-title"><h3>处理记录</h3><button class="link" data-act="logs" data-id="${p.id}">塘口执行记录 ${icon('ChevronRight',14)}</button></div>
       <ol class="wo-events">${[...o.events,...(failed?[{text:failed.detail,at:failed.finishedAt}]:[])].sort((a,b)=>b.at-a.at).map(e=>`<li><time>${time(e.at)}</time>${escape(e.text)}</li>`).join('')}</ol>
@@ -125,21 +175,26 @@ const Orders = (()=>{
     return `<div class="wo"><div class="wo-list"><div class="wo-tabs">
       ${[['open','处理中',count],['closed','已关闭',rows.length-count]].map(([k,n,v])=>`<button data-ops="filter" data-id="${k}" aria-pressed="${k===filter}">${n} ${v}</button>`).join('')}</div>
       ${items.map(o=>`<button class="wo-row" aria-pressed="${o===item}" data-ops="select" data-id="${o.id}"><span>${o.pondId} · ${labelFor(o)} ${stateTag(o)}</span><small>${o.id}　${escape(o.owner||'待指派')}　${time(o.at)}</small></button>`).join('')}</div>
-      ${item?detail(item):`<div class="empty">${icon('CircleCheck',26)}暂无匹配的现场工单${filter==='open'?'<button data-act="demo" class="btn">模拟设备故障</button>':''}</div>`}</div>`;
+      ${item?detail(item):`<div class="empty">${icon('CircleCheck',26)}暂无匹配的现场工单${!readOnly()&&filter==='open'?'<button data-act="demo" class="btn">模拟设备故障</button>':''}</div>`}</div>`;
   }
   document.addEventListener('click',e=>{
     const b=e.target.closest('[data-ops]'); if(!b)return;
     const {ops,id}=b.dataset;
-    if(ops==='from')return jump(Sim.alerts.find(a=>a.id===id));
+    if(ops==='from')return jump(id,b);
+    const team=ops==='assign'?$('#team')?.value:null;
+    const memo=ops==='submit'?$('#wo-note')?.value.trim().slice(0,120):'';
+    Sim.pull();
+    pull();
     if(ops==='view')return view(id);
     if(ops==='filter'){filter=id;render();return}
     if(ops==='select'){selected=id;render();return}
     const o=list.find(o=>o.id===id);
     if(!o)return;
+    if(ops==='locate')return locate(o.pondId);
+    if(readOnly())return;
     const {p,k,pending,fault,ok}=checks(o);
-    if(ops==='locate')return locate(p.id);
-    if(ops==='assign'&&o.step===0){
-      o.owner=$('#team').value;o.step=1;note(o,'值班长派单至'+o.owner);
+    if(ops==='assign'&&o.step===0&&teams.includes(team)){
+      o.owner=team;o.step=1;note(o,'值班长派单至'+o.owner);
       if(o.alert)Sim.ack(o.alert);
     }else if(ops==='accept'&&o.step===1){
       o.step=2;note(o,o.owner+'已接单');
@@ -148,7 +203,6 @@ const Orders = (()=>{
       if(fault){Sim.repair(p.id,o.device);note(o,o.owner+'完成模拟检修，重新试机')}
       if(!busy(p.id,o.device)&&!p.devices[o.device])control(p.id,o.device,true);
     }else if(ops==='submit'&&o.step===2&&ok){
-      const memo=$('#wo-note')?.value.trim().slice(0,120);
       o.step=3;note(o,o.owner+'提交复测'+(k?' · '+reading(k,p.metrics[k]):' · 试机通过')+(memo?' · '+memo:''));
     }else if(ops==='reject'&&o.step===3){
       o.step=2;note(o,'值班长退回，要求重新核对读数');
@@ -158,5 +212,9 @@ const Orders = (()=>{
     }
     render();
   });
-  return {init,sync,page,banner,ticket,open,faulted,reset(){list=[];selected='';filter='open';save()}};
+  function reset(){
+    if(readOnly())return false;
+    pull();list=[];selected='';filter='open';save();
+  }
+  return {init,sync,pull,request,page,banner,ticket,open,faulted,reset};
 })();

@@ -42,6 +42,8 @@
 .prod-form textarea:focus-visible{outline:3px solid #56abff;outline-offset:2px}
 .prod-form .prod-memo{align-items:baseline}
 .prod-form small{font-size:12px;line-height:1.65}
+.prod-form[aria-busy] button[type=submit]{cursor:progress;opacity:.7}
+.prod-form .form-error{overflow-wrap:anywhere}
 .prod-detail dd{overflow-wrap:anywhere;white-space:pre-wrap}
 .prod-snapshot{background:var(--soft);padding:13px 14px;border-radius:9px;margin:18px 0}
 .prod-snapshot dl{display:grid;grid-template-columns:1fr 1fr;column-gap:18px;font-size:13px}
