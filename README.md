@@ -18,3 +18,10 @@ Khalil Zheng 的 IoT 与暖通智能化作品集。站点使用静态 HTML、CSS
 ## 本地检查
 
 在仓库根目录运行 `python -m http.server 8000`，打开 http://localhost:8000/ 。站内链接从站点根目录解析。检查手机和桌面布局、轮播、场景切换、交付样表下载、手记与案例跳转、图集放大与关闭，再决定是否合并到 main。
+
+## 澜渔智控
+
+- [案例页](https://khalilzheng.cn/aquafarm/) 展示独立设计的模拟养殖场景。[交互演示](https://khalilzheng.cn/aquafarm/app/) 是站内静态页面，同目录包含前端、模拟数据和图标许可。未连接真实控制器、云服务或联系人。
+- [低氧演练](https://khalilzheng.cn/aquafarm/app/?demo=oxygen) 预选 B02 虾塘。[故障演练](https://khalilzheng.cn/aquafarm/app/?demo=fault) 模拟增氧机启动失败。两种独立演练刷新即重来，不改写常规演示存档。
+- 常规模拟、定时计划、工单和生产台账存在浏览器本地。请在同一前台页面内操作，定时执行依赖打开的页面。请勿填写实际生产数据。运行反馈和水质改善需分别确认，投饵机运行时间不自动折算为饲料重量。
+- 图集 aqua-1 至 aqua-4 来自本项目模拟界面。aqua-aerator、aqua-ponds 和鱼虾图鉴为 AI 生成的示意素材。行业参考见案例页，演示参数和处理时间并非真实生产建议。

@@ -549,3 +549,24 @@ html:has(#primary-nav) { scroll-padding-top:var(--nav) }
   .hero .intro { top:52%;transform:translateY(-50%) }
   .hero .headline { font-size:clamp(32px,9svh,44px);margin:.24em 0 .35em }
 }
+
+/* Four featured projects. Keep the two-card related-work grids on case pages intact. */
+@media (min-width:1201px) {
+  #works .projects,#notes .stories { grid-template-columns:repeat(4,minmax(0,1fr)) }
+  #works .project-link { aspect-ratio:1.42 }
+  #works .launch span { font-size:13px }
+  #works .project-card:hover .launch span,#works .launch:focus-visible span { text-shadow:0 2px 4px #0008 }
+}
+@media (min-width:681px) and (max-width:1200px) {
+  #works .projects,#notes .stories { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  #works .project-link { aspect-ratio:1.92 }
+}
+@media (max-width:760px) {
+  .scenarios .choices button{font-size:clamp(13px,3.45vw,15px)}
+  .aqua-slide img{object-position:73% 50%}
+}
+@media (max-width:680px) {
+  #notes .stories{grid-template-columns:1fr}
+  .aqua-slide::after{background:linear-gradient(180deg,#04080c63,transparent 34%,#08131c52 58%,#09121dd9)}
+  .hero .aqua-slide .headline{font-size:clamp(30px,9.5vw,58px)}
+}

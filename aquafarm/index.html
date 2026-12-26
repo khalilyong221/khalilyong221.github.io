@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>澜渔智控 · khalilzheng</title>
+  <meta name="description" content="智慧水产交互原型。模拟 B02 虾塘低氧处置，从远程增氧、核对运行反馈到现场复测与工单复核。">
+  <meta name="theme-color" content="#101113">
+  <link rel="canonical" href="https://khalilzheng.cn/aquafarm/">
+  <meta property="og:title" content="澜渔智控 · khalilzheng">
+  <meta property="og:description" content="模拟鱼塘与虾塘管理，体验一次低氧告警从发现到复核的过程。">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://khalilzheng.cn/aquafarm/">
+  <meta property="og:image" content="https://khalilzheng.cn/img/aqua-aerator.webp">
+  <meta property="og:image:alt" content="澜渔智控 · 鱼塘与虾塘俯视图">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../site.css?v=aqua1">
+  <script defer src="../site.js"></script>
+</head>
+<body id="top" class="project-page">
+<a href="#main" class="skip">跳到正文</a>
+<header class="mast">
+  <a class="wordmark" href="/" aria-label="khalilzheng 首页"><img src="../favicon.svg" width="42" height="34" alt="">khalilzheng</a>
+  <button class="menu-toggle" type="button" aria-label="导航菜单" aria-controls="primary-nav" aria-expanded="false" hidden>菜单 <span></span></button>
+  <nav id="primary-nav" aria-label="主导航">
+    <a href="/#hero">首页</a>
+    <a href="/#works">精选作品</a>
+    <a href="/#scenarios">应用场景</a>
+    <a href="/#delivery">项目交付</a>
+    <a href="/#notes">项目手记</a>
+    <a href="/#about">经历</a>
+    <a href="/#contact">联系 <svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+  </nav>
+</header>
+<main id="main">
+  <section class="case-head aquafarm">
+    <img src="../img/aqua-aerator.webp" srcset="../img/aqua-aerator-sm.webp 960w, ../img/aqua-aerator.webp 1672w" sizes="100vw" alt="" width="1672" height="941" fetchpriority="high">
+    <div class="case-copy">
+      <a class="back" href="/#works"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M15.5 4 7.5 12l8 8"/></svg> 精选作品</a>
+      <p class="eyebrow">智慧水产<span>/</span>交互原型</p>
+      <h1 class="headline">澜渔智控</h1>
+      <p class="summary">模拟管理三口鱼塘和三口虾塘。从 B02 虾塘的一次低氧告警开始，跟进增氧、现场处理和复测。</p>
+      <div class="actions"><a class="primary" href="/aquafarm/app/" target="_blank" rel="noopener noreferrer">在线体验<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a> <a class="source" href="https://github.com/khalilyong221/khalilyong221.github.io/tree/main/aquafarm/app" target="_blank" rel="noopener noreferrer">GitHub 源码<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
+    </div>
+  </section>
+  <section class="guide">
+    <div><h2>动手体验</h2><p>打开「低氧演练」，系统会选中 B02 南美白对虾塘并触发告警。试着启动增氧机，看看设备状态和溶氧读数分别在什么时候变化。</p></div>
+    <div class="entries"><a href="#decision">阅读手记 <svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></a><a href="/aquafarm/app/?demo=oxygen" target="_blank" rel="noopener noreferrer">低氧演练<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a></div>
+  </section>
+  <section id="screens" class="gallery" aria-label="项目界面">
+    <h2 class="section-title">界面实览 <span lang="en">Interface</span></h2>
+    <div class="rail" aria-label="选择界面" hidden>
+      <button data-show="0" aria-pressed="true">养殖总览</button>
+      <button data-show="1" aria-pressed="false">低氧处置</button>
+      <button data-show="2" aria-pressed="false">工单跟进</button>
+      <button data-show="3" aria-pressed="false">生产台账</button>
+    </div>
+    <figure class="frame" id="dashboard">
+      <a href="../img/aqua-1-dashboard.webp" class="enlarge" aria-label="放大查看养殖总览">
+        <img src="../img/aqua-1-dashboard.webp" alt="基地地图上的鱼塘、虾塘及所选塘口的水质和设备状态">
+        <span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></span>
+      </a>
+      <figcaption><small>01 / 04</small><h3>养殖总览</h3><p>点选地图上的鱼塘或虾塘，核对品种、养殖天数和水质变化。同一屏还能看到这口塘的增氧机、投饵机和水泵是否在运行。</p></figcaption>
+    </figure>
+    <figure class="frame" id="oxygen">
+      <a href="../img/aqua-2-oxygen.webp" class="enlarge" aria-label="放大查看低氧处置">
+        <img src="../img/aqua-2-oxygen.webp" alt="B02 南美白对虾塘的低氧告警和增氧机状态" loading="lazy">
+        <span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></span>
+      </a>
+      <figcaption><small>02 / 04</small><h3>低氧处置</h3><p>B02 虾塘的溶解氧低于演示阈值。下发增氧指令后，先核对增氧机的运行反馈，再观察溶氧曲线有没有回升。</p></figcaption>
+    </figure>
+    <figure class="frame" id="orders">
+      <a href="../img/aqua-3-orders.webp" class="enlarge" aria-label="放大查看工单跟进">
+        <img src="../img/aqua-3-orders.webp" alt="塘口异常的现场处理与工单复核记录" loading="lazy">
+        <span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></span>
+      </a>
+      <figcaption><small>03 / 04</small><h3>工单跟进</h3><p>增氧机拒动，或开机后低氧仍未缓解，就派发现场工单。处理人员记录现场情况和复测结果，交给复核人确认。</p></figcaption>
+    </figure>
+    <figure class="frame" id="records">
+      <a href="../img/aqua-4-records.webp" class="enlarge" aria-label="放大查看生产台账">
+        <img src="../img/aqua-4-records.webp" alt="按塘口和养殖批次归集的投喂记录" loading="lazy">
+        <span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></span>
+      </a>
+      <figcaption><small>04 / 04</small><h3>生产台账</h3><p>同一台投饵机运行十分钟，出料量可能不同。按养殖批次汇总每次登记的投喂重量，核对这一批鱼虾用了多少饲料。</p></figcaption>
+    </figure>
+    <div class="project-note"><strong>产品设计与前端实现</strong><p>塘口、水质、设备反馈和工单均为浏览器模拟。演示不会控制真实设备或联系现场人员。</p></div>
+  </section>
+  <article class="decision" id="decision">
+    <div class="decision-copy">
+      <p class="overline">项目手记　/　低氧处置</p>
+      <h2><span>增氧机启动后，</span><span>溶氧回升了吗？</span></h2>
+      <p class="prose">值班员点下开关时，指令刚刚发出。设备反馈能说明增氧机有没有启动，接下来的几次采样才能看出溶氧变化。把两者放在一起，值班员更容易判断下一步该查什么。</p>
+      <div class="decision-links">
+        <a class="text-link" href="/aquafarm/app/?demo=fault" target="_blank" rel="noopener noreferrer">演练设备启动失败 <svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+        <a class="text-link" href="#screens">查看项目界面 <svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></a>
+      </div>
+    </div>
+    <div class="evidence">
+      <ol class="walkthrough">
+        <li><h3>核对运行反馈</h3><p>在 B02 虾塘下发启动指令，对照执行记录和增氧机状态。设备拒动时，记录失败原因，派人检查。</p></li>
+        <li><h3>跟踪水质变化</h3><p>即使设备已经运转，溶解氧也可能持续偏低。此时把异常读数和设备状态写进工单，交给现场人员排查。</p></li>
+        <li><h3>复测后再关单</h3><p>现场人员记录处理措施，复测溶解氧并提交结果。复核人对照告警时的读数，确认恢复后再关闭工单。</p></li>
+      </ol>
+      <p class="aside">设备功能参考<a href="https://www.yujunshi.cn/" target="_blank" rel="noopener noreferrer"><u>渔军师产品介绍</u></a>，工单流程参考<a href="https://www.kantangren.com/" target="_blank" rel="noopener noreferrer"><u>看塘人服务流程</u></a>，巡塘与生产记录参考<a href="https://www.shqp.gov.cn/agri/nqkj/20230227/1096091.html" target="_blank" rel="noopener noreferrer"><u>青浦区水产站生产日志说明</u></a>。原型中的阈值与恢复时间仅用于演练。</p>
+    </div>
+  </article>
+  <section class="work more">
+    <h2 class="section-title">其他作品 <span lang="en">More work</span></h2>
+    <div class="projects">
+    <article class="project-card">
+      <a href="/nuanshu/" class="project-link" aria-label="查看暖枢 NUANSHU案例">
+        <img src="../img/ns-living.webp" srcset="../img/ns-living-sm.webp 960w, ../img/ns-living.webp 1903w" sizes="(max-width: 680px) 100vw, 33vw" alt="" width="1903" height="826" decoding="async">
+        <h3>暖枢 NUANSHU</h3>
+      </a>
+      <a class="launch" href="https://khalilzheng.cn/nuanshu-hvac-platform/showcase.html" target="_blank" rel="noopener noreferrer" aria-label="在线体验暖枢 NUANSHU（新窗口）"><span>在线体验</span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    </article>
+    <article class="project-card">
+      <a href="/demo/" class="project-link" aria-label="查看IoT 智能运维案例">
+        <img src="../img/operations.webp" srcset="../img/operations-sm.webp 800w, ../img/operations.webp 1536w" sizes="(max-width: 680px) 100vw, 33vw" alt="" width="1536" height="1024" decoding="async">
+        <h3>IoT 智能运维</h3>
+      </a>
+      <a class="launch" href="https://khalilzheng.cn/iot-dashboard-demo/demo.html" target="_blank" rel="noopener noreferrer" aria-label="在线体验IoT 智能运维（新窗口）"><span>在线体验</span><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+    </article>
+    </div>
+  </section>
+</main>
+<dialog aria-label="界面大图">
+  <form method="dialog"><button aria-label="关闭大图" autofocus><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M4 4l16 16M20 4 4 20"/></svg></button></form>
+  <div class="zoom-content"></div>
+  <div class="zoom-tools">
+    <button data-step="-1" aria-label="上一张"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M15.5 4 7.5 12l8 8"/></svg></button>
+    <span aria-live="polite"></span>
+    <button data-step="1" aria-label="下一张"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M8.5 4l8 8-8 8"/></svg></button>
+  </div>
+</dialog>
+<footer><span>© 2026 khalilzheng · 广州</span><a href="#top">回到顶部 <svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="M12 21V3m-8 8 8-8 8 8"/></svg></a></footer>
+</body>
+</html>
