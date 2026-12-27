@@ -4,8 +4,8 @@ Khalil Zheng 的 IoT 与暖通智能化作品集。站点使用静态 HTML、CSS
 
 ## 页面与资源
 
-- `index.html` 包含手动轮播、精选作品、应用场景、项目交付、项目手记、职业经历和联系方式。点击封面进入案例，右下角链接进入在线演示。澜渔智控可直接选择管理端或养殖户端。
-- `nuanshu/`、`demo/`、`pathfinder/`、`aquafarm/` 是独立案例页。#decision 指向项目手记。#screens 指向图集，也可用图片的 id 打开指定界面。演示程序部署在各自的项目仓库。
+- `index.html` 包含手动轮播、精选作品、应用场景、项目交付、项目手记、职业经历和联系方式。点击封面进入案例，右下角链接进入在线演示。安伴可选择父母端或子女端，澜渔智控可选择管理端或养殖户端。
+- `nuanshu/`、`anban/`、`aquafarm/`、`demo/`、`pathfinder/` 是独立案例页。#decision 指向项目手记。#screens 指向图集，也可用图片的 id 打开指定界面。演示程序部署在各自的项目仓库。
 - `site.css` 和 `site.js` 负责公共样式、轮播、场景切换、样表下载和可放大的图集。关闭 JavaScript 后，仍可查看场景、表格和全部截图。
 - `img/` 中的 building、mobile、nuanshu、operations、pathfinder、delivery、heating、network、city-grid 是 AI 生成的概念配图，带 -sm 的文件供小尺寸显示使用。ns-、iot- 和 pf- 开头的文件来自项目界面。
 - 首页的循环泵交付记录为虚构示例。CSV 从样表内容在浏览器中生成，无需上传数据。项目规模和算法统计来自各自的模拟场景。
@@ -18,6 +18,17 @@ Khalil Zheng 的 IoT 与暖通智能化作品集。站点使用静态 HTML、CSS
 ## 本地检查
 
 在仓库根目录运行 `python -m http.server 8000`，打开 http://localhost:8000/ 。站内链接从站点根目录解析。检查手机和桌面布局、轮播、场景切换、交付样表下载、手记与案例跳转、图集放大与关闭，再决定是否合并到 main。
+
+## 安伴 · 家庭照护
+
+[案例与设计参考](https://khalilzheng.cn/anban/#decision) · [双端联动](https://khalilzheng.cn/anban-care/) · [父母端](https://khalilzheng.cn/anban-care/?view=parent) · [子女端](https://khalilzheng.cn/anban-care/?view=child)
+
+演示程序由 [anban-care](https://github.com/khalilyong221/anban-care) 独立发布。网站保留案例、截图和设计手记。静态版可以在同一浏览器分别打开父母端和子女端，通过本地存储共享演示进度。两台设备请参考[局域网演示说明](https://github.com/khalilyong221/anban-care/blob/main/docs/lan.md)。请使用虚构的日程和人物信息。
+
+- **日常联系**　在子女端添加一条晚饭提醒，在父母端接受提醒，再标记完成，观察两次操作在子女端的区别。也可以从父母端报平安或模拟呼叫女儿。
+- **家人求助**　在父母端发起紧急求助，在子女端接手，核对父母端的反馈。确认安全后再结束。另可演练卫浴雷达提示疑似跌倒和手环异常。
+- **分享设置**　在父母端分别调整客厅画面、位置、健康数据的分享权限。切换外出和到家场景，检查子女端显示的内容。
+- **演示范围**　`img/anban-home.webp` 是 AI 生成的情境配图，`anban-duo.webp`、`anban-sos.webp` 和 `anban-out.webp` 为原型截图。设备、通话、位置和健康数据均为模拟，无法用于医疗判断或紧急救援。
 
 ## 澜渔智控
 

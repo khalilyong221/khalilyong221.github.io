@@ -1,5 +1,14 @@
 'use strict';
 
+// Direct local previews have no web server to resolve a directory's index page.
+if (location.protocol === 'file:') {
+  for (const link of document.querySelectorAll('a[href]')) {
+    if (link.protocol === 'file:' && link.pathname.endsWith('/') && !link.getAttribute('href').startsWith('/')) {
+      link.pathname += 'index.html';
+    }
+  }
+}
+
 // Never advance the hero on a timer. Reading, focus and reduced motion stay in the visitor's control.
 const hero = document.querySelector('.hero');
 if (hero) {

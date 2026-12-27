@@ -550,20 +550,35 @@ html:has(#primary-nav) { scroll-padding-top:var(--nav) }
   .hero .headline { font-size:clamp(32px,9svh,44px);margin:.24em 0 .35em }
 }
 
-/* Four featured projects. Keep the two-card related-work grids on case pages intact. */
+/* Five projects. Related work on the individual case pages keeps its two columns. */
 @media (min-width:1201px) {
-  #works .projects,#notes .stories { grid-template-columns:repeat(4,minmax(0,1fr)) }
-  #works .project-link { aspect-ratio:1.42 }
+  #works .projects { grid-template-columns:repeat(6,minmax(0,1fr)) }
+  #works .project-card { grid-column:span 2 }
+  #works .project-card:nth-child(n+4) { grid-column:span 3 }
+  #works .project-card:nth-child(n+4) .project-link { aspect-ratio:2.54 }
+  #notes .stories { grid-template-columns:repeat(5,minmax(0,1fr)) }
   #works .launch span { font-size:13px }
   #works .project-card:hover .launch span,#works .launch:focus-visible span { text-shadow:0 2px 4px #0008 }
 }
 @media (min-width:681px) and (max-width:1200px) {
   #works .projects,#notes .stories { grid-template-columns:repeat(2,minmax(0,1fr)) }
   #works .project-link { aspect-ratio:1.92 }
+  #works .project-card:first-child,#notes .story:first-child { grid-column:span 2 }
+  #works .project-card:first-child .project-link { aspect-ratio:3.3 }
+  #notes .story:first-child { display:grid;grid-template-columns:1fr 1fr;column-gap:clamp(18px,1.7vw,45px);align-content:center }
+  #notes .story:first-child .story-cover { grid-row:1 / span 3;align-self:center }
+  #notes .story:first-child .story-meta { margin-top:0;align-self:end }
+  #notes .story:first-child h3 { align-self:center }
 }
 @media (max-width:760px) {
-  .scenarios .choices button{font-size:clamp(13px,3.45vw,15px)}
+  .scenarios .choices button { font-size:clamp(13px,3.45vw,15px);white-space:nowrap }
   .aqua-slide img{object-position:73% 50%}
+}
+.anban-slide img,.case-head.anban>img { object-position:79% 50% }
+@media (max-width:680px) and (min-height:541px) {
+  .hero .anban-slide img { top:auto;height:75% }
+  .hero .anban-slide::after { background:linear-gradient(180deg,#10161d 25%,transparent 47%,transparent 78%,#07090be0) }
+  .hero .anban-slide .intro { top:clamp(72px,12svh,124px) }
 }
 @media (max-width:680px) {
   #notes .stories{grid-template-columns:1fr}
@@ -571,36 +586,36 @@ html:has(#primary-nav) { scroll-padding-top:var(--nav) }
   .hero .aqua-slide .headline{font-size:clamp(30px,9.5vw,58px)}
 }
 
-/* Two live views share the same simulated ponds. */
-.aqua-actions { display:flex;align-items:center;gap:12px }
-.aqua-actions a { white-space:nowrap }
-.farmer-entry {
+/* Paired demos have two independent launch links. */
+.aqua-actions,.dual-actions { display:flex;align-items:center;gap:12px }
+.aqua-actions a,.dual-actions a { white-space:nowrap }
+.farmer-entry,.secondary-entry {
   display:inline-flex;align-items:center;gap:.58em;min-height:46px;padding:.66em 1.16em;
   border:1px solid #fff9;border-radius:.34em;color:#fff;background:#0e131988;
   letter-spacing:.04em;font-size:var(--small);line-height:1.2;font-weight:600;
   transition:background .2s,transform .2s;
 }
-.farmer-entry:hover { background:#171c23;transform:translateY(-2px) }
+.farmer-entry:hover,.secondary-entry:hover { background:#171c23;transform:translateY(-2px) }
 .aquafarm .aqua-actions a { min-width:126px;justify-content:center;gap:.6em }
-.aquafarm+.guide .entries { flex-shrink:0 }
-.aqua-launch {
+.aquafarm+.guide .entries,.anban+.guide .entries { flex-shrink:0 }
+.dual-launch {
   display:flex;align-items:center;gap:12px;position:absolute;right:4%;bottom:calc(5.7% - 11px);
   color:#fff;text-shadow:0 1px 5px #000c;font-size:13px;
 }
-.aqua-launch a { display:inline-flex;align-items:center;min-height:44px;gap:3px }
-.aqua-launch a:hover,.aqua-launch a:focus-visible { color:#ff9a3a }
-.aqua-launch a:focus-visible { outline-offset:-2px }
-.project-card:has(.aqua-launch) .project-link::after { background:linear-gradient(0deg,#03080deb,transparent 43%) }
+.dual-launch a { display:inline-flex;align-items:center;min-height:44px;gap:3px }
+.dual-launch a:hover,.dual-launch a:focus-visible { color:#ff9a3a }
+.dual-launch a:focus-visible { outline-offset:-2px }
+.project-card:has(.dual-launch) .project-link::after { background:linear-gradient(0deg,#03080deb,transparent 43%) }
 @media (max-width:1100px) {
-  .aqua-launch { bottom:0 }
+  .dual-launch { bottom:0 }
 }
 @media (max-width:680px) {
-  .aqua-actions { gap:10px }
-  .farmer-entry { min-height:44px;padding-inline:1em }
-  .aqua-launch { bottom:6px }
-  .aquafarm+.guide .entries { column-gap:12px }
+  .aqua-actions,.dual-actions { gap:10px }
+  .farmer-entry,.secondary-entry { min-height:44px;padding-inline:1em }
+  .dual-launch { bottom:6px }
+  .aquafarm+.guide .entries,.anban+.guide .entries { column-gap:12px }
 }
 @media (max-width:355px) {
-  .aqua-launch { font-size:12px;gap:9px }
-  .aqua-slide .aqua-actions a { padding-inline:.95em }
+  .dual-launch { font-size:12px;gap:9px }
+  .aqua-slide .aqua-actions a,.anban-slide .dual-actions a { padding-inline:.95em }
 }
