@@ -23,7 +23,7 @@ Khalil Zheng 的 IoT 与暖通智能化作品集。站点使用静态 HTML、CSS
 
 [案例与设计参考](https://khalilzheng.cn/anban/#decision) · [双端联动](https://khalilzheng.cn/anban-care/) · [父母端](https://khalilzheng.cn/anban-care/?view=parent) · [子女端](https://khalilzheng.cn/anban-care/?view=child)
 
-演示程序由 [anban-care](https://github.com/khalilyong221/anban-care) 独立发布。网站保留案例、截图和设计手记。静态版可以在同一浏览器分别打开父母端和子女端，通过本地存储共享演示进度。两台设备请参考[局域网演示说明](https://github.com/khalilyong221/anban-care/blob/main/docs/lan.md)。请使用虚构的日程和人物信息。
+演示程序由 [anban-care](https://github.com/khalilyong221/anban-care) 独立发布。网站保留案例、截图和设计手记。可以在同一浏览器打开两个标签页，也可在两台手机上[扫码配对](https://github.com/khalilyong221/anban-care#两台手机扫码配对)。子女出示二维码，父母扫码同意，核对数字后由子女确认。请保持两个页面打开，只使用虚构的数据。
 
 - **日常联系**　在子女端添加一条晚饭提醒，在父母端接受提醒，再标记完成，观察两次操作在子女端的区别。也可以从父母端报平安或模拟呼叫女儿。
 - **家人求助**　在父母端发起紧急求助，在子女端接手，核对父母端的反馈。确认安全后再结束。另可演练卫浴雷达提示疑似跌倒和手环异常。
